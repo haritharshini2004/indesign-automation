@@ -1,0 +1,25 @@
+// Minimal JSON for ExtendScript (ES3 has no native JSON object).
+if (typeof JSON === "undefined") {
+    JSON = {};
+    JSON.parse = function (s) {
+        // payload is produced locally by our own Python pipeline
+        return eval("(" + s + ")");
+    };
+    JSON.stringify = function (v) {
+        var t = typeof v;
+        if (v === null || v === undefined) return "null";
+        if (t === "number" || t === "boolean") return String(v);
+        if (t === "string") {
+            return '"' + v.replace(/\\/g, "\\\\").replace(/"/g, '\\"')
+                .replace(/\n/g, "\\n").replace(/\r/g, "\\r").replace(/\t/g, "\\t") + '"';
+        }
+        if (v instanceof Array) {
+            var a = [];
+            for (var i = 0; i < v.length; i++) a.push(JSON.stringify(v[i]));
+            return "[" + a.join(",") + "]";
+        }
+        var o = [];
+        for (var k in v) if (v.hasOwnProperty(k)) o.push(JSON.stringify(k) + ":" + JSON.stringify(v[k]));
+        return "{" + o.join(",") + "}";
+    };
+}

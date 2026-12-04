@@ -5,7 +5,7 @@ from app.pipeline.content_matcher import ROLE_COMPAT, MatchPlan, ReviewQueueItem
 from app.pipeline.ir import DocumentBlock, DocumentIR, TemplateSpec
 
 
-def _score_sample_by_role_and_look(blk: DocumentBlock, sample: dict[str, Any]) -> float:
+def _score_sample_by_role_and_look(blk: DocumentBlock, sample: dict[str, Any], limits: Optional[dict[str, Any]] = None) -> float:
     """Match PDF block to a template sample item purely by role and visual look (never by words)."""
     s_role = sample.get("role", "paragraph")
     if blk.role == "image":
@@ -32,6 +32,13 @@ def _score_sample_by_role_and_look(blk: DocumentBlock, sample: dict[str, Any]) -
     size_score = max(0.0, 1.0 - (size_diff / max(6.0, st_size)))
     bold_score = 1.0 if blk.measured_bold == bool(look.get("bold", False)) else 0.3
     italic_score = 1.0 if blk.measured_italic == bool(look.get("italic", False)) else 0.5
+    limits = limits or {}
+    max_diff = float(limits.get("max_size_diff_pt", 2.0))
+    # Look gate: a sample whose size/weight clearly differs is a DIFFERENT format, not a match
+    if size_diff > max_diff:
+        return 0.0
+    if limits.get("require_bold_match", True) and blk.measured_bold != bool(look.get("bold", False)):
+        return 0.0
     look_score = 0.6 * size_score + 0.25 * bold_score + 0.15 * italic_score
 
     # Prefer non-master content samples slightly over master header/footer samples unless role matches
@@ -54,6 +61,9 @@ def map_blocks_to_catalog(
     cfg = load_mode_config(mode)
     smap = load_style_map(mode)
     hints: dict[str, list[str]] = cfg.get("role_style_hints", {})
+    sample_limits: dict[str, Any] = cfg.get("sample_match", {}) or {}
+    min_sample_score = float(sample_limits.get("min_score", 0.55))
+    strict = bool(cfg.get("strict_template_only", False))
     forbidden = {s.lower() for s in g_cfg.get("styles", {}).get("forbid", [])}
     _ = load_fonts_config()
 
@@ -79,12 +89,12 @@ def map_blocks_to_catalog(
         best_sample: Optional[dict[str, Any]] = None
         best_sample_score = 0.0
         for samp in samples:
-            sc = _score_sample_by_role_and_look(blk, samp)
+            sc = _score_sample_by_role_and_look(blk, samp, sample_limits)
             if sc > best_sample_score:
                 best_sample_score = sc
                 best_sample = samp
 
-        if best_sample is not None and best_sample_score >= 0.55:
+        if best_sample is not None and best_sample_score >= min_sample_score:
             mb.matched_sample_id = best_sample.get("sample_id")
             mb.matched_sample_source = best_sample.get("source")
             mb.matched_sample_attrs = dict(best_sample)
@@ -118,7 +128,7 @@ def map_blocks_to_catalog(
         if not mb.matched_sample_id and mapped_name and mapped_name in para_entries:
             mb.applied_paragraph_style_name = mapped_name
             mb.applied_paragraph_style_id = para_entries[mapped_name]["self_id"]
-            if mb.match_tier == "NEEDS_STYLE":
+            if mb.match_tier == "NEEDS_STYLE" and not strict:
                 mb.match_tier = "scored"
                 mb.fallback_used = False
                 mb.fallback_reason = None
@@ -129,7 +139,7 @@ def map_blocks_to_catalog(
                 if candidate_name in para_entries:
                     mb.applied_paragraph_style_name = candidate_name
                     mb.applied_paragraph_style_id = para_entries[candidate_name]["self_id"]
-                    if mb.match_tier == "NEEDS_STYLE":
+                    if mb.match_tier == "NEEDS_STYLE" and not strict:
                         mb.match_tier = "scored"
                         mb.fallback_used = False
                         mb.fallback_reason = None

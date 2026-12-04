@@ -35,10 +35,7 @@ def find_indesign_executable(configured_path: str = "") -> Optional[Path]:
 
 
 def _windows_indesign_do_script(script_path: Path, args: list[str], timeout_sec: int = 60, exe_path: Optional[Path] = None) -> tuple[bool, str]:
-    js_script = str(script_path).replace("\\", "/")
-    js_args = ", ".join(json.dumps(str(a).replace("\\", "/")) for a in args)
-    js_bootstrap = f'app.doScript(File({json.dumps(js_script)}), ScriptLanguage.JAVASCRIPT, [{js_args}]);'
-    ps_js = js_bootstrap.replace("'", "''")
+    arg_list = ", ".join(f'"{a}"' for a in args)
     exe_str = str(exe_path) if exe_path else ""
     ps_cmd = (
         "$ErrorActionPreference = 'Stop'; "
@@ -54,24 +51,24 @@ def _windows_indesign_do_script(script_path: Path, args: list[str], timeout_sec:
         "  try { $app = [Runtime.InteropServices.Marshal]::GetActiveObject($progId); if ($null -ne $app) { break } } catch {} "
         "}; "
         "if ($null -eq $app) { "
-        "  foreach ($progId in ($progIds | Select-Object -Unique)) { "
-        "    try { $app = New-Object -ComObject $progId; if ($null -ne $app) { break } } catch {} "
-        "  } "
-        "  if ($null -eq $app) { "
-        "    $running = Get-Process -Name 'InDesign' -ErrorAction SilentlyContinue; "
-        f"    if (-not $running -and '{exe_str}' -ne '' -and (Test-Path '{exe_str}')) {{ "
+        "  $running = Get-Process -Name 'InDesign' -ErrorAction SilentlyContinue; "
+        "  if (-not $running) { "
+        "    foreach ($progId in ($progIds | Select-Object -Unique)) { "
+        "      try { $app = New-Object -ComObject $progId; if ($null -ne $app) { break } } catch {} "
+        "    } "
+        f"    if ($null -eq $app -and '{exe_str}' -ne '' -and (Test-Path '{exe_str}')) {{ "
         f"      Start-Process -FilePath '{exe_str}' -WindowStyle Minimized; "
         "      for ($w = 0; $w -lt 30 -and $null -eq $app; $w++) { "
         "        Start-Sleep -Seconds 1; "
         "        foreach ($progId in ($progIds | Select-Object -Unique)) { "
-        "          try { $app = New-Object -ComObject $progId; if ($null -ne $app) { break } } catch {} "
+        "          try { $app = [Runtime.InteropServices.Marshal]::GetActiveObject($progId); if ($null -ne $app) { break } } catch {} "
         "        } "
         "      } "
         "    } "
         "  } "
         "}; "
         "if ($null -eq $app) { Write-Error 'CO_E_SERVER_EXEC_FAILURE'; exit 2 }; "
-        f"try {{ $app.DoScript('{ps_js}', [int]1246973031, [object[]]@()) }} catch {{ Write-Error ($_.Exception.Message); exit 3 }}"
+        f"$app.DoScript('{script_path}', 1246973031, @({arg_list}))"
     )
     try:
         res = subprocess.run(["powershell", "-NoProfile", "-Command", ps_cmd], capture_output=True, text=True, timeout=timeout_sec)
@@ -80,7 +77,7 @@ def _windows_indesign_do_script(script_path: Path, args: list[str], timeout_sec:
         err = (res.stderr or res.stdout or "").strip()
         if res.returncode == 2 or "80080005" in err or "CO_E_SERVER_EXEC_FAILURE" in err:
             return False, "Adobe InDesign COM server did not respond (ensure InDesign is open and running at the same privilege level)."
-        return False, f"Adobe InDesign ExtendScript could not run on this host: {err[:300]}"
+        return False, "Adobe InDesign ExtendScript could not run on this host."
     except subprocess.TimeoutExpired:
         return False, "Adobe InDesign COM automation timed out."
 

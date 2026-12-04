@@ -870,14 +870,14 @@ def _build_spread_xml(
         f'    </TextFrame>'
     )
     pn_xml = (
-        f'    <TextFrame Self="{spread_id}_pn" ParentStory="{spread_id}_pn_story" ContentType="TextType" ItemLayer="u305" '
+        f'    <TextFrame Self="{spread_id}_pn" ParentStory="{story_id}_pn_story" ContentType="TextType" ItemLayer="u305" '
         f'AppliedObjectStyle="ObjectStyle/$ID/[Normal Text Frame]" PreviousTextFrame="n" NextTextFrame="n" '
         f'ItemTransform="1 0 0 1 0 0">\n'
         f'{pn_geom}\n'
         f'    </TextFrame>'
     )
     if cloned_spread_shell is not None:
-        return _instantiate_cloned_spread(cloned_spread_shell, spread_id, page_id, page_num, [tf_xml] + rect_items)
+        return _instantiate_cloned_spread(cloned_spread_shell, spread_id, page_id, page_num, [tf_xml, pn_xml] + rect_items)
 
     return (
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
@@ -896,12 +896,12 @@ def _build_spread_xml(
     )
 
 
-def _build_page_number_story(story_id: str, page_num: int) -> str:
+def _build_page_number_story(story_id: str, page_num: int, style_id: str = "ParagraphStyle/$ID/NormalParagraphStyle") -> str:
     return (
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
         '<idPkg:Story xmlns:idPkg="http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging" DOMVersion="19.0">\n'
         f'  <Story Self="{escape(story_id)}" TrackChanges="false">\n'
-        '    <ParagraphStyleRange AppliedParagraphStyle="ParagraphStyle/$ID/NormalParagraphStyle">\n'
+        f'    <ParagraphStyleRange AppliedParagraphStyle="{escape(style_id)}">\n'
         '      <CharacterStyleRange AppliedCharacterStyle="CharacterStyle/$ID/[No character style]">\n'
         f'        <Content>{page_num}</Content>\n'
         '      </CharacterStyleRange>\n'
@@ -1452,6 +1452,8 @@ def build_idml(
                             "frame_id": tf_id if b.role != "image" else f"{spread_id}_rect",
                         })
 
+                _pn_style = next((st.self_id for kw in ("page number", "folio", "footer", "running", "body") for st in template.paragraph_styles if kw in st.name.lower()), "ParagraphStyle/$ID/NormalParagraphStyle")
+                pn_story_xml = _build_page_number_story(pn_story_id, indd_page, _pn_style)
                 spread_xml = _build_spread_xml(
                     spread_id=spread_id,
                     page_id=page_id,
@@ -1467,17 +1469,15 @@ def build_idml(
                     tx=tx,
                     ty=ty,
                 )
+                pn_path = f"Stories/Story_{pn_story_id}.xml"
                 sp_path = f"Spreads/Spread_{spread_id}.xml"
+                zf.writestr(pn_path, pn_story_xml, compress_type=zipfile.ZIP_DEFLATED)
                 zf.writestr(sp_path, spread_xml, compress_type=zipfile.ZIP_DEFLATED)
+                story_refs.append(f'  <idPkg:Story src="{pn_path}"/>')
+                story_srcs.append(pn_path)
                 spread_refs.append(f'  <idPkg:Spread src="{sp_path}"/>')
                 spread_srcs.append(sp_path)
-                if cloned_spread_shell is None:
-                    pn_story_xml = _build_page_number_story(pn_story_id, indd_page)
-                    pn_path = f"Stories/Story_{pn_story_id}.xml"
-                    zf.writestr(pn_path, pn_story_xml, compress_type=zipfile.ZIP_DEFLATED)
-                    story_refs.append(f'  <idPkg:Story src="{pn_path}"/>')
-                    story_srcs.append(pn_path)
-                    story_ids.append(pn_story_id)
+                story_ids.append(pn_story_id)
 
         master_refs = "\n".join(f'  <idPkg:MasterSpread src="{escape(mp)}"/>' for mp in master_spread_files)
 

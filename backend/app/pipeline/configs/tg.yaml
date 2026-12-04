@@ -1,6 +1,14 @@
 mode: tg
 exact_size_tolerance_pt: 0.5
 review_threshold: 0.45
+
+# Template-matching gates (a style/sample only counts as "found in the template" when the LOOK really matches)
+sample_match:
+  min_score: 0.55
+  max_size_diff_pt: 1.0
+  require_bold_match: true
+look_mismatch_flag_pt: 1.0      # chosen style differs from the PDF text by more than this -> NEEDS_STYLE (review queue)
+strict_template_only: true   # true: never silently clear a NEEDS_STYLE flag with a role-default style
 layout_accept_threshold: 0.80
 layout_review_threshold: 0.50
 

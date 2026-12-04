@@ -160,7 +160,7 @@ def _score_para_style(
         + weights.get("role_position", 0.10) * role_sim
         + weights.get("context", 0.10) * ctx_sim
     )
-    is_exact = size_exact and wt_exact and font_exact
+    is_exact = size_exact and wt_exact and font_exact and role_sim >= 0.65
     return round(score, 4), is_exact
 
 
@@ -180,7 +180,10 @@ def match_content_to_template(
         from app.pipeline.style_catalog import build_style_catalog
         catalog = build_style_catalog(template)
 
-    para_entries = {k: v for k, v in catalog.items() if v.get("kind") == "para"}
+    from app.pipeline.catalog import load_global_config
+    _forbid = {x.lower() for x in load_global_config().get("styles", {}).get("forbid", [])}
+    # Forbidden styles (NormalParagraphStyle, [No paragraph style]) are never match candidates
+    para_entries = {k: v for k, v in catalog.items() if v.get("kind") == "para" and k.lower() not in _forbid}
     table_entries = {k: v for k, v in catalog.items() if v.get("kind") == "table"}
     object_entries = {k: v for k, v in catalog.items() if v.get("kind") == "object"}
 
@@ -267,22 +270,33 @@ def match_content_to_template(
             best_score = 1.0
             best_exact = True
         else:
+            best_exact_score = -1.0
             for sname, sentry in para_entries.items():
                 sc, is_ex = _score_para_style(blk, effective_role, prev_blk, sname, sentry, weights, size_tol)
                 if is_ex:
-                    best_name, best_id, best_score, best_exact = sname, sentry["self_id"], 1.0, True
-                    break
-                if sc > best_score:
+                    # pick the BEST exact candidate, not the first one in dict order
+                    if sc > best_exact_score:
+                        best_exact_score = sc
+                        best_name, best_id, best_score, best_exact = sname, sentry["self_id"], 1.0, True
+                elif not best_exact and sc > best_score:
                     best_score = sc
                     best_name = sname
                     best_id = sentry["self_id"]
+
+        # Look gate: a "scored" style whose size is far from the PDF text is NOT a template match
+        look_limit = float(cfg.get("look_mismatch_flag_pt", 2.0))
+        chosen = para_entries.get(best_name)
+        look_mismatch = bool(
+            chosen is not None and not best_exact
+            and abs(blk.measured_size - float(chosen.get("size", blk.measured_size))) > look_limit
+        )
 
         if best_exact:
             tier: Literal["exact", "scored", "NEEDS_STYLE"] = "exact"
             fb = False
             reason = None
             exact_or_scored += 1
-        elif best_score >= threshold and para_entries:
+        elif best_score >= threshold and para_entries and not look_mismatch:
             tier = "scored"
             fb = False
             reason = None
@@ -290,16 +304,20 @@ def match_content_to_template(
         else:
             tier = "NEEDS_STYLE"
             fb = True
-            reason = f"Best catalog similarity {best_score:.2f} below threshold {threshold:.2f}; assigned default '{default_para_name}'."
-            best_name = default_para_name
-            best_id = default_para_id
+            if look_mismatch:
+                reason = (f"Closest template style '{best_name}' differs from PDF text size "
+                          f"({blk.measured_size:.1f}pt vs {chosen.get('size')}pt) by more than {look_limit}pt; needs review.")
+            else:
+                reason = f"Best catalog similarity {best_score:.2f} below threshold {threshold:.2f}; assigned default '{default_para_name}'."
+                best_name = default_para_name
+                best_id = default_para_id
             review_queue.append(
                 ReviewQueueItem(
                     page=blk.page_number,
                     block_id=blk.block_id,
                     role=blk.role,
                     text_preview=blk.text[:80],
-                    assigned_default_style=default_para_name,
+                    assigned_default_style=best_name,
                     best_score=best_score,
                     reason=reason,
                 )

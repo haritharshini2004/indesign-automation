@@ -1,0 +1,2 @@
+pdf_page,indd_page,layout_id,match_score,blocks,mapped_exact,mapped_scored,needs_style,text_sim,tables_ok,math_ok,links_ok,status
+1,1,A,0.63,5,2,3,0,1.0,True,True,True,PASS
