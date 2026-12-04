@@ -1,0 +1,94 @@
+%!Adobe-FontList 1.25
+%Locale:0x409
+
+%BeginFont
+Handler:DirectoryHandler
+FontType:Invalid
+OutlineFileName:/Volumes/KTWELVE/32_OTHER CUSTOMERS/Kiddom/S26-0045_KDM_CA_EL_Redesign/05_Support/02_Template & Sample/TE/KDM_TG_Divider/Document fonts/AdobeFnt25.lst
+FileLength:2460
+FileModTime:807351437
+%EndFont
+
+%BeginFont
+Handler:DirectoryHandler
+FontType:Type1
+FontName:CircularXX-Black
+FamilyName:CircularXX
+StyleName:Black
+MenuName:CircularXX Black
+StyleBits:0
+WeightClass:900
+WidthClass:5
+AngleClass:0
+FullName:CircularXX Black
+WritingScript:Roman
+OutlineFileName:/Volumes/KTWELVE/32_OTHER CUSTOMERS/Kiddom/S26-0045_KDM_CA_EL_Redesign/05_Support/02_Template & Sample/TE/KDM_TG_Divider/Document fonts/CircularXX-Black.otf
+DataFormat:sfntData
+UsesStandardEncoding:yes
+isCFF:yes
+hasSVG:no
+hasSBIX:no
+hasCOLR:no
+VariableFontType:NonVariableFont
+FileLength:84056
+FileModTime:807351439
+NameArray:0,Mac,4,CircularXX Black
+NameArray:0,Win,1,CircularXX Black
+NameArray:0,Win,16,CircularXX
+%EndFont
+
+%BeginFont
+Handler:DirectoryHandler
+FontType:Type1
+FontName:CircularXX-Bold
+FamilyName:CircularXX
+StyleName:Bold
+MenuName:CircularXX
+StyleBits:2
+WeightClass:700
+WidthClass:5
+AngleClass:0
+FullName:CircularXX Bold
+WritingScript:Roman
+OutlineFileName:/Volumes/KTWELVE/32_OTHER CUSTOMERS/Kiddom/S26-0045_KDM_CA_EL_Redesign/05_Support/02_Template & Sample/TE/KDM_TG_Divider/Document fonts/CircularXX-Bold.otf
+DataFormat:sfntData
+UsesStandardEncoding:yes
+isCFF:yes
+hasSVG:no
+hasSBIX:no
+hasCOLR:no
+VariableFontType:NonVariableFont
+FileLength:85248
+FileModTime:807351439
+NameArray:0,Mac,4,CircularXX Bold
+NameArray:0,Win,1,CircularXX
+%EndFont
+
+%BeginFont
+Handler:DirectoryHandler
+FontType:Type1
+FontName:CircularXX-Book
+FamilyName:CircularXX
+StyleName:Book
+MenuName:CircularXX Book
+StyleBits:0
+WeightClass:450
+WidthClass:5
+AngleClass:0
+FullName:CircularXX Book
+WritingScript:Roman
+OutlineFileName:/Volumes/KTWELVE/32_OTHER CUSTOMERS/Kiddom/S26-0045_KDM_CA_EL_Redesign/05_Support/02_Template & Sample/TE/KDM_TG_Divider/Document fonts/CircularXX-Book.otf
+DataFormat:sfntData
+UsesStandardEncoding:yes
+isCFF:yes
+hasSVG:no
+hasSBIX:no
+hasCOLR:no
+VariableFontType:NonVariableFont
+FileLength:79464
+FileModTime:807351438
+NameArray:0,Mac,4,CircularXX Book
+NameArray:0,Win,1,CircularXX Book
+NameArray:0,Win,16,CircularXX
+%EndFont
+

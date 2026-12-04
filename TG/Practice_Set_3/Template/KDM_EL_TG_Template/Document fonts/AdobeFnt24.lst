@@ -1,0 +1,262 @@
+%!Adobe-FontList 1.24
+%Locale:0x409
+
+%BeginFont
+Handler:DirectoryHandler
+FontType:Invalid
+OutlineFileName:/Volumes/KTWELVE/32_OTHER CUSTOMERS/Kiddom/S26-0045_KDM_CA_EL_Redesign/06_Customer Files/01_PP/Phase 2/Unit1 Revisions/Templates/Templates/Teacher Guide/KDM_EL_TG_Template/Document fonts/AdobeFnt24.lst
+FileLength:6896
+FileModTime:812390642
+%EndFont
+
+%BeginFont
+Handler:DirectoryHandler
+FontType:Invalid
+OutlineFileName:/Volumes/KTWELVE/32_OTHER CUSTOMERS/Kiddom/S26-0045_KDM_CA_EL_Redesign/06_Customer Files/01_PP/Phase 2/Unit1 Revisions/Templates/Templates/Teacher Guide/KDM_EL_TG_Template/Document fonts/AdobeFnt25.lst
+FileLength:5551
+FileModTime:812389903
+%EndFont
+
+%BeginFont
+Handler:DirectoryHandler
+FontType:Type1
+FontName:CircularXX-Black
+FamilyName:CircularXX
+StyleName:Black
+MenuName:CircularXX Black
+StyleBits:0
+WeightClass:900
+WidthClass:5
+AngleClass:0
+FullName:CircularXX Black
+WritingScript:Roman
+OutlineFileName:/Volumes/KTWELVE/32_OTHER CUSTOMERS/Kiddom/S26-0045_KDM_CA_EL_Redesign/06_Customer Files/01_PP/Phase 2/Unit1 Revisions/Templates/Templates/Teacher Guide/KDM_EL_TG_Template/Document fonts/CircularXX-Black.otf
+DataFormat:sfntData
+UsesStandardEncoding:yes
+isCFF:yes
+hasSVG:no
+hasSBIX:no
+hasCOLR:no
+VariableFontType:NonVariableFont
+FileLength:84056
+FileModTime:812389905
+NameArray:0,Mac,4,CircularXX Black
+NameArray:0,Win,1,CircularXX Black
+NameArray:0,Win,16,CircularXX
+%EndFont
+
+%BeginFont
+Handler:DirectoryHandler
+FontType:Type1
+FontName:CircularXX-Bold
+FamilyName:CircularXX
+StyleName:Bold
+MenuName:CircularXX
+StyleBits:2
+WeightClass:700
+WidthClass:5
+AngleClass:0
+FullName:CircularXX Bold
+WritingScript:Roman
+OutlineFileName:/Volumes/KTWELVE/32_OTHER CUSTOMERS/Kiddom/S26-0045_KDM_CA_EL_Redesign/06_Customer Files/01_PP/Phase 2/Unit1 Revisions/Templates/Templates/Teacher Guide/KDM_EL_TG_Template/Document fonts/CircularXX-Bold.otf
+DataFormat:sfntData
+UsesStandardEncoding:yes
+isCFF:yes
+hasSVG:no
+hasSBIX:no
+hasCOLR:no
+VariableFontType:NonVariableFont
+FileLength:85248
+FileModTime:812389905
+NameArray:0,Mac,4,CircularXX Bold
+NameArray:0,Win,1,CircularXX
+%EndFont
+
+%BeginFont
+Handler:DirectoryHandler
+FontType:Type1
+FontName:CircularXX-BoldItalic
+FamilyName:CircularXX
+StyleName:Bold Italic
+MenuName:CircularXX
+StyleBits:3
+WeightClass:700
+WidthClass:5
+AngleClass:1
+FullName:CircularXX Bold Italic
+WritingScript:Roman
+OutlineFileName:/Volumes/KTWELVE/32_OTHER CUSTOMERS/Kiddom/S26-0045_KDM_CA_EL_Redesign/06_Customer Files/01_PP/Phase 2/Unit1 Revisions/Templates/Templates/Teacher Guide/KDM_EL_TG_Template/Document fonts/CircularXX-BoldItalic.otf
+DataFormat:sfntData
+UsesStandardEncoding:yes
+isCFF:yes
+hasSVG:no
+hasSBIX:no
+hasCOLR:no
+VariableFontType:NonVariableFont
+FileLength:86660
+FileModTime:812389904
+NameArray:0,Mac,4,CircularXX Bold Italic
+NameArray:0,Win,1,CircularXX
+%EndFont
+
+%BeginFont
+Handler:DirectoryHandler
+FontType:Type1
+FontName:CircularXX-Book
+FamilyName:CircularXX
+StyleName:Book
+MenuName:CircularXX Book
+StyleBits:0
+WeightClass:450
+WidthClass:5
+AngleClass:0
+FullName:CircularXX Book
+WritingScript:Roman
+OutlineFileName:/Volumes/KTWELVE/32_OTHER CUSTOMERS/Kiddom/S26-0045_KDM_CA_EL_Redesign/06_Customer Files/01_PP/Phase 2/Unit1 Revisions/Templates/Templates/Teacher Guide/KDM_EL_TG_Template/Document fonts/CircularXX-Book.otf
+DataFormat:sfntData
+UsesStandardEncoding:yes
+isCFF:yes
+hasSVG:no
+hasSBIX:no
+hasCOLR:no
+VariableFontType:NonVariableFont
+FileLength:79464
+FileModTime:812389905
+NameArray:0,Mac,4,CircularXX Book
+NameArray:0,Win,1,CircularXX Book
+NameArray:0,Win,16,CircularXX
+%EndFont
+
+%BeginFont
+Handler:DirectoryHandler
+FontType:Type1
+FontName:CircularXX-BookItalic
+FamilyName:CircularXX
+StyleName:Book Italic
+MenuName:CircularXX Book
+StyleBits:1
+WeightClass:450
+WidthClass:5
+AngleClass:1
+FullName:CircularXX Book Italic
+WritingScript:Roman
+OutlineFileName:/Volumes/KTWELVE/32_OTHER CUSTOMERS/Kiddom/S26-0045_KDM_CA_EL_Redesign/06_Customer Files/01_PP/Phase 2/Unit1 Revisions/Templates/Templates/Teacher Guide/KDM_EL_TG_Template/Document fonts/CircularXX-BookItalic.otf
+DataFormat:sfntData
+UsesStandardEncoding:yes
+isCFF:yes
+hasSVG:no
+hasSBIX:no
+hasCOLR:no
+VariableFontType:NonVariableFont
+FileLength:82628
+FileModTime:812389904
+NameArray:0,Mac,4,CircularXX Book Italic
+NameArray:0,Win,1,CircularXX Book
+NameArray:0,Win,16,CircularXX
+%EndFont
+
+%BeginFont
+Handler:DirectoryHandler
+FontType:Type1
+FontName:CircularXX-Medium
+FamilyName:CircularXX
+StyleName:Medium
+MenuName:CircularXX Medium
+StyleBits:0
+WeightClass:500
+WidthClass:5
+AngleClass:0
+FullName:CircularXX Medium
+WritingScript:Roman
+OutlineFileName:/Volumes/KTWELVE/32_OTHER CUSTOMERS/Kiddom/S26-0045_KDM_CA_EL_Redesign/06_Customer Files/01_PP/Phase 2/Unit1 Revisions/Templates/Templates/Teacher Guide/KDM_EL_TG_Template/Document fonts/CircularXX-Medium.otf
+DataFormat:sfntData
+UsesStandardEncoding:yes
+isCFF:yes
+hasSVG:no
+hasSBIX:no
+hasCOLR:no
+VariableFontType:NonVariableFont
+FileLength:84268
+FileModTime:812389905
+NameArray:0,Mac,4,CircularXX Medium
+NameArray:0,Win,1,CircularXX Medium
+NameArray:0,Win,16,CircularXX
+%EndFont
+
+%BeginFont
+Handler:DirectoryHandler
+FontType:Type1
+FontName:CircularXXMono-Regular
+FamilyName:CircularXX Mono
+StyleName:Regular
+MenuName:CircularXX Mono
+StyleBits:0
+WeightClass:400
+WidthClass:5
+AngleClass:0
+FullName:CircularXX Mono
+WritingScript:Roman
+OutlineFileName:/Volumes/KTWELVE/32_OTHER CUSTOMERS/Kiddom/S26-0045_KDM_CA_EL_Redesign/06_Customer Files/01_PP/Phase 2/Unit1 Revisions/Templates/Templates/Teacher Guide/KDM_EL_TG_Template/Document fonts/CircularXXMono-Regular.otf
+DataFormat:sfntData
+UsesStandardEncoding:yes
+isCFF:yes
+hasSVG:no
+hasSBIX:no
+hasCOLR:no
+VariableFontType:NonVariableFont
+FileLength:45424
+FileModTime:812389904
+NameArray:0,Mac,4,CircularXX Mono
+NameArray:0,Win,1,CircularXX Mono
+%EndFont
+
+%BeginFont
+Handler:DirectoryHandler
+FontType:TrueType
+FontName:KiddomIcons-Regular
+FamilyName:Kiddom Icons
+StyleName:Regular
+MenuName:Kiddom Icons
+StyleBits:0
+WeightClass:400
+WidthClass:5
+AngleClass:0
+FullName:Kiddom Icons Regular
+WritingScript:Roman
+OutlineFileName:/Volumes/KTWELVE/32_OTHER CUSTOMERS/Kiddom/S26-0045_KDM_CA_EL_Redesign/06_Customer Files/01_PP/Phase 2/Unit1 Revisions/Templates/Templates/Teacher Guide/KDM_EL_TG_Template/Document fonts/KiddomIcons-Timers1-99.ttf
+DataFormat:sfntData
+hasSVG:no
+hasSBIX:no
+hasCOLR:no
+VariableFontType:NonVariableFont
+FileLength:38376
+FileModTime:812389905
+NameArray:0,Mac,4,Kiddom Icons Regular
+NameArray:0,Win,1,Kiddom Icons
+%EndFont
+
+%BeginFont
+Handler:DirectoryHandler
+FontType:TrueType
+FontName:MaterialSymbolsSharp-Regular
+FamilyName:Material Symbols Sharp
+StyleName:Regular
+MenuName:Material Symbols Sharp
+FamilyPrefix:MaterialSymbolsSharp
+StyleBits:0
+WeightClass:400
+WidthClass:5
+AngleClass:0
+FullName:Material Symbols Sharp Regular
+WritingScript:Roman
+OutlineFileName:/Volumes/KTWELVE/32_OTHER CUSTOMERS/Kiddom/S26-0045_KDM_CA_EL_Redesign/06_Customer Files/01_PP/Phase 2/Unit1 Revisions/Templates/Templates/Teacher Guide/KDM_EL_TG_Template/Document fonts/MaterialSymbolsSharp-VariableFont_FILL,GRAD,opsz,wght.ttf
+DataFormat:sfntData
+hasSVG:no
+hasSBIX:no
+hasCOLR:no
+VariableFontType:TrueTypeVariableFont
+FileLength:8839716
+FileModTime:812389904
+NameArray:0,Win,1,Material Symbols Sharp
+%EndFont
+

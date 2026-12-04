@@ -1,0 +1,190 @@
+%!Adobe-FontList 1.25
+%Locale:0x409
+
+%BeginFont
+Handler:DirectoryHandler
+FontType:Type1
+FontName:CircularXX-Black
+FamilyName:CircularXX
+StyleName:Black
+MenuName:CircularXX Black
+StyleBits:0
+WeightClass:900
+WidthClass:5
+AngleClass:0
+FullName:CircularXX Black
+WritingScript:Roman
+OutlineFileName:/Volumes/KTWELVE/32_OTHER CUSTOMERS/Kiddom/S26-0075_GA_Math/05_Support/02_Template & Sample/Updated/Math_Redesign_Templates/Master KDM_TG_IM v4 Folder/Document fonts/CircularXX-Black.otf
+DataFormat:sfntData
+UsesStandardEncoding:yes
+isCFF:yes
+hasSVG:no
+hasSBIX:no
+hasCOLR:no
+VariableFontType:NonVariableFont
+FileLength:84056
+FileModTime:814785555
+NameArray:0,Mac,4,CircularXX Black
+NameArray:0,Win,1,CircularXX Black
+NameArray:0,Win,16,CircularXX
+%EndFont
+
+%BeginFont
+Handler:DirectoryHandler
+FontType:Type1
+FontName:CircularXX-Bold
+FamilyName:CircularXX
+StyleName:Bold
+MenuName:CircularXX
+StyleBits:2
+WeightClass:700
+WidthClass:5
+AngleClass:0
+FullName:CircularXX Bold
+WritingScript:Roman
+OutlineFileName:/Volumes/KTWELVE/32_OTHER CUSTOMERS/Kiddom/S26-0075_GA_Math/05_Support/02_Template & Sample/Updated/Math_Redesign_Templates/Master KDM_TG_IM v4 Folder/Document fonts/CircularXX-Bold.otf
+DataFormat:sfntData
+UsesStandardEncoding:yes
+isCFF:yes
+hasSVG:no
+hasSBIX:no
+hasCOLR:no
+VariableFontType:NonVariableFont
+FileLength:85248
+FileModTime:814785553
+NameArray:0,Mac,4,CircularXX Bold
+NameArray:0,Win,1,CircularXX
+%EndFont
+
+%BeginFont
+Handler:DirectoryHandler
+FontType:Type1
+FontName:CircularXX-Book
+FamilyName:CircularXX
+StyleName:Book
+MenuName:CircularXX Book
+StyleBits:0
+WeightClass:450
+WidthClass:5
+AngleClass:0
+FullName:CircularXX Book
+WritingScript:Roman
+OutlineFileName:/Volumes/KTWELVE/32_OTHER CUSTOMERS/Kiddom/S26-0075_GA_Math/05_Support/02_Template & Sample/Updated/Math_Redesign_Templates/Master KDM_TG_IM v4 Folder/Document fonts/CircularXX-Book.otf
+DataFormat:sfntData
+UsesStandardEncoding:yes
+isCFF:yes
+hasSVG:no
+hasSBIX:no
+hasCOLR:no
+VariableFontType:NonVariableFont
+FileLength:79464
+FileModTime:814785663
+NameArray:0,Mac,4,CircularXX Book
+NameArray:0,Win,1,CircularXX Book
+NameArray:0,Win,16,CircularXX
+%EndFont
+
+%BeginFont
+Handler:DirectoryHandler
+FontType:Type1
+FontName:CircularXX-Regular
+FamilyName:CircularXX
+StyleName:Regular
+MenuName:CircularXX
+StyleBits:0
+WeightClass:400
+WidthClass:5
+AngleClass:0
+FullName:CircularXX
+WritingScript:Roman
+OutlineFileName:/Volumes/KTWELVE/32_OTHER CUSTOMERS/Kiddom/S26-0075_GA_Math/05_Support/02_Template & Sample/Updated/Math_Redesign_Templates/Master KDM_TG_IM v4 Folder/Document fonts/CircularXX-Regular.otf
+DataFormat:sfntData
+UsesStandardEncoding:yes
+isCFF:yes
+hasSVG:no
+hasSBIX:no
+hasCOLR:no
+VariableFontType:NonVariableFont
+FileLength:82336
+FileModTime:814785553
+NameArray:0,Mac,4,CircularXX
+NameArray:0,Win,1,CircularXX
+%EndFont
+
+%BeginFont
+Handler:DirectoryHandler
+FontType:Type1
+FontName:CircularXXMono-Regular
+FamilyName:CircularXX Mono
+StyleName:Regular
+MenuName:CircularXX Mono
+StyleBits:0
+WeightClass:400
+WidthClass:5
+AngleClass:0
+FullName:CircularXX Mono
+WritingScript:Roman
+OutlineFileName:/Volumes/KTWELVE/32_OTHER CUSTOMERS/Kiddom/S26-0075_GA_Math/05_Support/02_Template & Sample/Updated/Math_Redesign_Templates/Master KDM_TG_IM v4 Folder/Document fonts/CircularXXMono-Regular.otf
+DataFormat:sfntData
+UsesStandardEncoding:yes
+isCFF:yes
+hasSVG:no
+hasSBIX:no
+hasCOLR:no
+VariableFontType:NonVariableFont
+FileLength:45424
+FileModTime:814785573
+NameArray:0,Mac,4,CircularXX Mono
+NameArray:0,Win,1,CircularXX Mono
+%EndFont
+
+%BeginFont
+Handler:DirectoryHandler
+FontType:TrueType
+FontName:KiddomIcons-Regular
+FamilyName:Kiddom Icons
+StyleName:Regular
+MenuName:Kiddom Icons
+StyleBits:0
+WeightClass:400
+WidthClass:5
+AngleClass:0
+FullName:Kiddom Icons Regular
+WritingScript:Roman
+OutlineFileName:/Volumes/KTWELVE/32_OTHER CUSTOMERS/Kiddom/S26-0075_GA_Math/05_Support/02_Template & Sample/Updated/Math_Redesign_Templates/Master KDM_TG_IM v4 Folder/Document fonts/KiddomIcons.ttf
+DataFormat:sfntData
+hasSVG:no
+hasSBIX:no
+hasCOLR:no
+VariableFontType:NonVariableFont
+FileLength:14620
+FileModTime:814785555
+NameArray:0,Mac,4,Kiddom Icons Regular
+NameArray:0,Win,1,Kiddom Icons
+%EndFont
+
+%BeginFont
+Handler:DirectoryHandler
+FontType:TrueType
+FontName:Wingdings2
+FamilyName:Wingdings 2
+StyleName:Regular
+MenuName:Wingdings 2
+StyleBits:0
+WeightClass:400
+WidthClass:5
+AngleClass:0
+FullName:Wingdings 2
+WritingScript:Roman
+OutlineFileName:/Volumes/KTWELVE/32_OTHER CUSTOMERS/Kiddom/S26-0075_GA_Math/05_Support/02_Template & Sample/Updated/Math_Redesign_Templates/Master KDM_TG_IM v4 Folder/Document fonts/Wingdings 2.ttf
+DataFormat:sfntData
+hasSVG:no
+hasSBIX:no
+hasCOLR:no
+VariableFontType:NonVariableFont
+FileLength:68768
+FileModTime:814785621
+NameArray:0,Mac,4,Wingdings 2
+NameArray:0,Win,1,Wingdings 2
+%EndFont
+

@@ -32,8 +32,8 @@ backend/storage/*.db
 *.pdf
 *.spec.json
 *.validate.json
-TG/
-TG- output/
+# TG/
+# TG- output/
 
 # Environment & IDE
 .env
