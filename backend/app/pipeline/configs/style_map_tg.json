@@ -1,28 +1,44 @@
 {
-  "_comment": "TG mode block-type to template style mapping. Adjust style names per template without code changes.",
+  "_comment": "TG mode block-type to template style mapping. Prefer the most specific style name present in the template.",
   "title": { "para": "Title Page", "char": null },
   "title_page": { "para": "Title Page", "char": null },
   "unit_narrative": { "para": "Body", "char": null },
+
   "learning_goals_title": { "para": "Heads", "char": null },
   "learning_goal_star": { "para": "Starred Bullet", "char": null },
-  "section_opener": { "para": "Heads", "char": null },
-  "lesson_opener": { "para": "Heads", "char": null },
-  "warm_up": { "para": "Heads", "char": null },
-  "activity": { "para": "Heads", "char": null },
+
+  "section_opener": { "para": "Heads:H1 (Section)", "char": null },
+  "lesson_opener": { "para": "Heads:H1 (Lesson)", "char": null },
+
+  "warm_up": { "para": "Tabs:H3 - Warm Up", "char": null },
+  "warm_up_head": { "para": "Tabs:H3 - Warm Up", "char": null },
+  "activity": { "para": "Tabs:H3 - Activity", "char": null },
+  "activity_head": { "para": "Tabs:H3 - Activity", "char": null },
   "lesson_synthesis": { "para": "Heads", "char": null },
-  "cool_down": { "para": "Heads", "char": null },
+  "cool_down": { "para": "Tabs:H3 - Cool Down", "char": null },
+  "cool_down_head": { "para": "Tabs:H3 - Cool Down", "char": null },
   "practice_problems": { "para": "Heads", "char": null },
-  "heading_1": { "para": "Heads", "char": null },
-  "heading_2": { "para": "Heads", "char": null },
-  "heading_3": { "para": "Heads", "char": null },
+
+  "heading_1": { "para": "Heads:H1", "char": null },
+  "heading_2": { "para": "Heads:H2", "char": null },
+  "heading_3": { "para": "Heads:H3", "char": null },
+
   "paragraph": { "para": "Body", "char": null },
   "list_item": { "para": "Bullets", "char": null },
   "caption": { "para": "Running Header", "char": null },
   "footnote": { "para": "Body", "char": null },
+
   "answer_space": { "para": "Body", "char": null },
   "answer_note": { "para": "Answer", "char": null },
   "ask_say_cue": { "para": null, "char": "AskSayBlue" },
   "student_facing_task": { "para": "Body", "char": null, "object": "Student Facing Task" },
+
+  "materials_table": {
+    "table": "Module Table",
+    "header_cell": "CellStyle/$ID/[None]",
+    "body_cell": "CellStyle/$ID/[None]",
+    "answer_cell": "CellStyle/$ID/[None]"
+  },
   "table": {
     "table": "Module Table",
     "header_cell": "CellStyle/$ID/[None]",

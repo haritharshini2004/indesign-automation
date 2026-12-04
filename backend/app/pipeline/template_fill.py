@@ -132,6 +132,112 @@ def _words(text: str) -> list[str]:
     return [w.lower() for w in _WORD_RE.findall(strip_list_markers(text or ""))]
 
 
+# --------------------------------------------------------------------------- role / look matching
+_HEADING_ROLES = {
+    "title", "title_page", "heading_1", "heading_2", "heading_3",
+    "section_opener", "lesson_opener", "warm_up", "warm_up_head",
+    "activity", "activity_head", "cool_down", "cool_down_head",
+    "lesson_synthesis", "practice_problems", "learning_goals_title",
+}
+_BODY_ROLES = {
+    "paragraph", "unit_narrative", "instruction", "answer_space",
+    "footnote", "student_facing_task",
+}
+_LIST_ROLES = {"list_item", "learning_goal_star"}
+_ANSWER_ROLES = {"answer_note", "ask_say_cue"}
+
+_STYLE_NAME_ROLE_HINTS: list[tuple[re.Pattern[str], str]] = [
+    (re.compile(r"title\s*page|lesson\s*title", re.I), "title"),
+    (re.compile(r"warm\s*[-_]?up", re.I), "warm_up_head"),
+    (re.compile(r"cool\s*[-_]?down", re.I), "cool_down_head"),
+    (re.compile(r"\bactivity\b", re.I), "activity_head"),
+    (re.compile(r"starred\s*bullet|learning\s*goal", re.I), "learning_goal_star"),
+    (re.compile(r"\bbullet|list", re.I), "list_item"),
+    (re.compile(r"\banswer\b", re.I), "answer_note"),
+    (re.compile(r"\bcaption\b", re.I), "caption"),
+    (re.compile(r"\blabel|footer|running\s*header\b", re.I), "label"),
+    (re.compile(r"\bhead|heading|h[1-4]\b", re.I), "heading_2"),
+    (re.compile(r"\bbody\b", re.I), "paragraph"),
+]
+
+
+def _family(role: str) -> str:
+    r = (role or "").lower()
+    if r in _HEADING_ROLES or r.startswith("heading"):
+        return "heading"
+    if r in _LIST_ROLES:
+        return "list"
+    if r in _ANSWER_ROLES:
+        return "answer"
+    if r in ("caption", "label"):
+        return r
+    if r in ("table", "materials_table"):
+        return "table"
+    if r == "image":
+        return "image"
+    if r in _BODY_ROLES:
+        return "body"
+    return "body"
+
+
+def _style_name_family(style_name: str) -> str:
+    for rx, role in _STYLE_NAME_ROLE_HINTS:
+        if rx.search(style_name or ""):
+            return _family(role)
+    return "body"
+
+
+def _role_compat_score(blk_role: str, slot_role: str, style_name: str = "") -> float:
+    """Structural role agreement in [0, 1]."""
+    bf, sf = _family(blk_role), _family(slot_role)
+    if bf == sf:
+        return 1.0
+    # Style name can upgrade a weak slot_role inference
+    name_f = _style_name_family(style_name)
+    if bf == name_f:
+        return 0.85
+    if bf == "heading" and sf == "heading":
+        return 0.9
+    if bf == "body" and sf == "list":
+        return 0.35
+    if bf == "list" and sf == "body":
+        return 0.4
+    if bf == "answer" and sf in ("body", "answer"):
+        return 0.7
+    return 0.1
+
+
+def _clamp_indent(psr, blk: DocumentBlock, styles_by_id: dict, max_delta: float = 12.0) -> None:
+    """Write LeftIndent / FirstLineIndent only when PDF measurement is within max_delta of style default."""
+    style_id = psr.get("AppliedParagraphStyle", "")
+    st = styles_by_id.get(style_id)
+    if st is None:
+        return
+    target_left = getattr(blk, "left_indent_pt", None)
+    target_first = getattr(blk, "first_line_indent_pt", None)
+    if target_left is None and target_first is None:
+        return
+    props = psr.find("Properties")
+    if props is None:
+        props = ET.SubElement(psr, "Properties")
+
+    def _set(name: str, target: Optional[float], base: float) -> None:
+        if target is None:
+            return
+        if abs(target - base) > max_delta:
+            return
+        el = props.find(name)
+        if el is None:
+            el = ET.SubElement(props, name)
+            el.set("type", "unit")
+        el.text = f"{target:.3f}"
+
+    base_left = float(getattr(st, "left_indent", 0.0) or 0.0)
+    base_first = float(getattr(st, "first_line_indent", 0.0) or 0.0)
+    _set("LeftIndent", target_left, base_left)
+    _set("FirstLineIndent", target_first, base_first)
+
+
 def _para_text(psr) -> str:
     return "".join(c.text or "" for c in psr.iter("Content"))
 
@@ -816,31 +922,80 @@ def fill_template_idml(
         return output_idml_path, source_map, report
 
     def score(slot: Slot, blk: DocumentBlock) -> Optional[float]:
+        """
+        4-signal slot score:
+          structural role (0.35) + style look (0.25) + planned-style hit (0.20) + text (0.20).
+        Hard gates: size / bold when configured; table/image kind must match.
+        """
         if slot.kind == "table":
-            return 1.0 if blk.role == "table" else None
+            return 1.0 if blk.role in ("table", "materials_table") else None
         if slot.kind == "image":
             return 1.0 if blk.role == "image" else None
-        if blk.role in ("table", "image"):
+        if blk.role in ("table", "materials_table", "image"):
             return None
-        planned = plan_style.get(blk.block_id, "")
-        s = 0.0
-        if planned and planned == slot.style_id:
-            s += 0.6
-        elif slot.role in ROLE_COMPAT.get(blk.role, {blk.role}) or blk.role == slot.role:
-            s += 0.3
+
         st = styles_by_id.get(slot.style_id)
+        style_name = (st.name if st is not None else "") or ""
+        planned = plan_style.get(blk.block_id, "")
+
+        # --- hard look gates ---
+        max_size_diff = 2.0
+        require_bold = False
+        try:
+            from app.pipeline.catalog import load_mode_config
+            mcfg = load_mode_config(mode)
+            sm = mcfg.get("sample_match", {}) or {}
+            max_size_diff = float(sm.get("max_size_diff_pt", 2.0))
+            require_bold = bool(sm.get("require_bold_match", False))
+        except Exception:
+            pass
+
         if st is not None:
-            size_sim = max(0.0, 1.0 - abs(blk.measured_size - st.point_size) / max(6.0, st.point_size))
-            bold_ok = ("bold" in (st.font_style or "").lower()) == bool(blk.measured_bold)
-            s += 0.25 * size_sim + (0.1 if bold_ok else 0.0)
-        a, b = set(_words(slot.text)), set(_words(blk.text))
-        if a and b:
-            s += 0.05 * len(a & b) / len(a | b)
+            size_diff = abs(float(blk.measured_size or 0) - float(st.point_size or 11.0))
+            if size_diff > max_size_diff and _family(blk.role) == "heading":
+                # Headings: strict size gate
+                return None
+            st_bold = any(k in (st.font_style or "").lower() for k in ("bold", "demi", "heavy", "black"))
+            if require_bold and (st.font_style or "").strip() and bool(blk.measured_bold) != st_bold and _family(blk.role) == "heading":
+                return None
+
+        # 1) Structural role (0.35)
+        role_s = _role_compat_score(blk.role, slot.role, style_name)
+
+        # 2) Style look: size + bold (0.25)
+        look_s = 0.5
+        if st is not None:
+            st_size = float(st.point_size or 11.0)
+            size_sim = max(0.0, 1.0 - abs(float(blk.measured_size or st_size) - st_size) / max(6.0, st_size))
+            st_bold = "bold" in (st.font_style or "").lower()
+            bold_sim = 1.0 if bool(blk.measured_bold) == st_bold else 0.35
+            look_s = 0.65 * size_sim + 0.35 * bold_sim
+
+        # 3) Planned style id from MatchPlan / style_map (0.20)
+        plan_s = 0.0
+        if planned and planned == slot.style_id:
+            plan_s = 1.0
+        elif planned and st is not None and planned.rstrip("/").endswith(st.name or ""):
+            plan_s = 0.8
+        elif planned:
+            plan_s = 0.15
+
+        # 4) Text similarity (0.20)
+        text_s = 0.0
         norm_slot = normalize_for_match(slot.text)
-        norm_blk = normalize_for_match(blk.text)
-        if norm_slot and norm_slot == norm_blk:
-            s += 0.85
-        return round(s, 4) if s >= min_score else None
+        norm_blk = normalize_for_match(blk.text or "")
+        if norm_slot and norm_blk and norm_slot == norm_blk:
+            text_s = 1.0
+        else:
+            a, b = set(_words(slot.text)), set(_words(blk.text or ""))
+            if a and b:
+                text_s = len(a & b) / len(a | b)
+            # light prefix bonus for numbered heads like "1.2 Warm-Up"
+            if norm_slot and norm_blk and norm_slot[:12] == norm_blk[:12]:
+                text_s = min(1.0, text_s + 0.25)
+
+        total = 0.35 * role_s + 0.25 * look_s + 0.20 * plan_s + 0.20 * text_s
+        return round(total, 4) if total >= min_score else None
 
     n, m = len(slots), len(blocks)
     NEG = -1e9
@@ -888,11 +1043,25 @@ def fill_template_idml(
         source_map.append({"pdf_page": blk.page_number, "block_id": blk.block_id, "indd_page": sp_i, "frame_id": frame_id})
 
     def _proto_psr_for(blk: DocumentBlock):
+        """Pick a template paragraph prototype with the same planned style, else same role family."""
         want = plan_style.get(blk.block_id, "")
+        # 1) Exact planned style id
         for s in slots:
             if s.kind == "para" and s.style_id == want:
                 return s.el
-        # Fallback: clone any template paragraph slot and apply the planned style if present in template
+        # 2) Same structural family as the block
+        want_fam = _family(blk.role)
+        for s in slots:
+            if s.kind != "para":
+                continue
+            st = styles_by_id.get(s.style_id)
+            sname = st.name if st is not None else ""
+            if _family(s.role) == want_fam or _style_name_family(sname) == want_fam:
+                cloned = copy.deepcopy(s.el)
+                if want and want in styles_by_id:
+                    cloned.set("AppliedParagraphStyle", want)
+                return cloned
+        # 3) Any para + force planned style when it exists in the template
         any_para = next((s.el for s in slots if s.kind == "para"), None)
         if any_para is not None and want and want in styles_by_id:
             cloned = copy.deepcopy(any_para)
@@ -1088,6 +1257,8 @@ def fill_template_idml(
             )
             place_text = strip_list_markers(text) if ((slot_is_list or exact_without_marker) and has_list_marker(text)) else text
             _set_para_text(slot.el, place_text, blk, char_lookup)
+            if (adjust or {}).get("paragraph_indent"):
+                _clamp_indent(slot.el, blk, styles_by_id, float((adjust or {}).get("max_indent_delta_pt", 12.0)))
             cursor = slot.el
             first_matched_para = slot.el if first_matched_para is None else first_matched_para
             touched_stories.add(slot.story_id)
@@ -1108,6 +1279,8 @@ def fill_template_idml(
         new_is_list = is_template_list_style(new_st.name if new_st is not None else "", new_sid, new, list_style_ids)
         place_text = strip_list_markers(text) if (new_is_list and has_list_marker(text)) else text
         _set_para_text(new, place_text, blk, char_lookup)
+        if (adjust or {}).get("paragraph_indent"):
+            _clamp_indent(new, blk, styles_by_id, float((adjust or {}).get("max_indent_delta_pt", 12.0)))
         if cursor is not None:
             cursor.addnext(new)
         else:

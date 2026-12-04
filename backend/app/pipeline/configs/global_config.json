@@ -33,7 +33,12 @@
     "skip_template_item_penalty": -0.15,
     "extra_content_penalty": -0.40,
     "slot_order": "geometry",
-    "adjust": { "frame_position": true, "frame_padding": true }
+    "adjust": {
+      "frame_position": true,
+      "frame_padding": true,
+      "paragraph_indent": true,
+      "max_indent_delta_pt": 12.0
+    }
   },
   "boxes": {
     "allow_invented": false
