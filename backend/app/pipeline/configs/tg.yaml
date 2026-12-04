@@ -1,0 +1,38 @@
+mode: tg
+exact_size_tolerance_pt: 0.5
+review_threshold: 0.45
+layout_accept_threshold: 0.80
+layout_review_threshold: 0.50
+
+weights:
+  size: 0.30
+  weight_italic: 0.25
+  font_family: 0.15
+  color: 0.10
+  role_position: 0.10
+  context: 0.10
+
+layout_weights:
+  sequence: 0.30
+  overlap: 0.30
+  style_signature: 0.20
+  counts: 0.10
+  page_size: 0.10
+
+role_style_hints:
+  title: ["Title Page", "Heads:H1 (Lesson)", "Heads:H1", "Lesson Title", "Title"]
+  heading_1: ["Heads:H1 (Section)", "Heads:H1", "Heads", "Activity Headings", "Heading 1"]
+  heading_2: ["Heads:H2", "Heads:H3", "Heads", "Heading 2"]
+  heading_3: ["Heads:H4", "Heads:H3 Agenda Tabs:H3 - Opening", "Heads", "Head", "Heading 3"]
+  instruction: ["Body Text-10pt_fill", "Body", "Body Text-10pt"]
+  paragraph: ["Body", "Body Text-10pt"]
+  label: ["Tab Lesson #", "Running Header", "Footer"]
+  list_item: ["Bullets", "Lists_Unordered", "Number List", "Bullet"]
+  caption: ["Caption", "Semibold Caption"]
+  footnote: ["Footer", "NOTE"]
+
+artifact_patterns:
+  - '^\d{2}/\d{2}/\d{4},\s+\d{2}:\d{2}$'
+  - '^https?://'
+  - '^app\.kiddom\.co/'
+  - '^\d+\s*/\s*\d+$'

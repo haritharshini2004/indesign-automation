@@ -1,0 +1,18 @@
+{
+  "_comment": "SE mode block-type to template style mapping. Adjust style names per template without code changes.",
+  "title": { "para": "Lesson Title", "char": null },
+  "heading_1": { "para": "Lesson Head", "char": null },
+  "heading_2": { "para": "Activity Headings", "char": null },
+  "heading_3": { "para": "Head", "char": null },
+  "paragraph": { "para": "Body Text-10pt", "char": null },
+  "list_item": { "para": "Number List", "char": null },
+  "caption": { "para": "Running Header", "char": null },
+  "footnote": { "para": "Body Text-10pt_fill", "char": null },
+  "answer_space": { "para": "Body Text-10pt", "char": null },
+  "table": {
+    "table": "n x m table",
+    "header_cell": "CellStyle/$ID/[None]",
+    "body_cell": "CellStyle/$ID/[None]",
+    "answer_cell": "CellStyle/$ID/[None]"
+  }
+}

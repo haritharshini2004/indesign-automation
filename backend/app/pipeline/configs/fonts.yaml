@@ -1,0 +1,9 @@
+# Source PDF font to template font family classification mapping (used for classification only)
+font_aliases:
+  LexendDeca-Bold: "ITC Avant Garde Gothic Std"
+  LexendDeca-Medium: "Open Sans"
+  LexendDeca-Regular: "Open Sans"
+  Times-Roman: "Minion Pro"
+  Helvetica: "Myriad Pro"
+  Arial: "Open Sans"
+  Type3: "Minion Pro"

@@ -1,0 +1,38 @@
+mode: se
+exact_size_tolerance_pt: 0.5
+review_threshold: 0.45
+layout_accept_threshold: 0.80
+layout_review_threshold: 0.50
+
+weights:
+  size: 0.30
+  weight_italic: 0.25
+  font_family: 0.15
+  color: 0.10
+  role_position: 0.10
+  context: 0.10
+
+layout_weights:
+  sequence: 0.30
+  overlap: 0.30
+  style_signature: 0.20
+  counts: 0.10
+  page_size: 0.10
+
+role_style_hints:
+  title: ["Lesson Title", "Lesson Head", "Heads:H1 (Lesson)", "Heads:H1", "Report Title", "Title"]
+  heading_1: ["Activity Headings", "Heads:H1", "Heads:H1 (Section)", "Section Heading 1", "Heading 1"]
+  heading_2: ["Heads:H2", "Heads:H3", "Heading 2", "Subhead"]
+  heading_3: ["Head", "Heads:H4", "Heading 3", "Part"]
+  instruction: ["Body Text-10pt_fill", "Instructions", "Body Text-10pt"]
+  paragraph: ["Body Text-10pt", "Body Copy", "Body"]
+  label: ["Running Header", "Body Text-10pt_fill_sub", "Label"]
+  list_item: ["Number List", "Bullet", "Circle_Bullet"]
+  caption: ["Caption", "Semibold Caption"]
+  footnote: ["Footer", "Footnote"]
+
+artifact_patterns:
+  - '^\d{2}/\d{2}/\d{4},\s+\d{2}:\d{2}$'
+  - '^https?://'
+  - '^app\.kiddom\.co/'
+  - '^\d+\s*/\s*\d+$'

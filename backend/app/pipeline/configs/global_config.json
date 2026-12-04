@@ -1,0 +1,72 @@
+{
+  "_comment": "Generic configuration for PDF-to-IDML conversion across any PDF, template, and SE/TG mode.",
+  "text": {
+    "join_wrapped_lines_with": " ",
+    "dehyphenate": true
+  },
+  "artifacts": {
+    "regex": [
+      "^\\d{2}/\\d{2}/\\d{4},\\s+\\d{2}:\\d{2}$",
+      "^https?://",
+      "^[a-z0-9.-]+\\.[a-z]{2,}/\\S+$",
+      "^\\d+\\s*/\\s*\\d+$"
+    ],
+    "margin_zones": {
+      "top_pt": 32.0,
+      "bottom_pt": 32.0
+    },
+    "repeat_threshold": 0.5
+  },
+  "classify": {
+    "rules": [
+      { "role": "heading_2", "regex": "^QUESTION\\s+\\d+\\b", "min_size": 11.0 },
+      { "role": "heading_3", "regex": "^PART\\s+[A-Z0-9]+\\b", "min_size": 10.0 },
+      { "role": "caption", "regex": "^(Figure|Fig\\.?|Table|Chart|Exhibit|Name|Date)\\b" },
+      { "role": "list_item", "regex": "^([•\\-\\*\\u2022]|\\d+[.)]|[a-zA-Z][.)])\\s+" }
+    ],
+    "llm_fallback_threshold": 0.55,
+    "heading_max_words": 18
+  },
+  "boxes": {
+    "allow_invented": false
+  },
+  "styles": {
+    "forbid": [
+      "NormalParagraphStyle",
+      "$ID/NormalParagraphStyle",
+      "$ID/[No paragraph style]"
+    ]
+  },
+  "color": {
+    "cluster_tolerance": 18.0,
+    "roles": ["heading_accent", "body", "muted", "table_fill", "border"],
+    "swatch_name_pattern": "SE_{role}"
+  },
+  "se": {
+    "grid_snap_pt": 0.75,
+    "keep_source_page_count": true,
+    "local_override_policy": "color_and_size_only_when_no_style_fits"
+  },
+  "tg": {
+    "allow_source_colors": false,
+    "allow_local_formatting": false
+  },
+  "tables": {
+    "cell_style_map": {
+      "header": "header_cell",
+      "body": "body_cell",
+      "empty": "answer_cell"
+    },
+    "empty_cell_role": "answer_cell"
+  },
+  "math": {
+    "mode": "inline_char_style_and_grouped_fractions",
+    "fallback": "review_flag_or_vector_crop"
+  },
+  "validation": {
+    "max_overlap_pt": 0.5,
+    "unique_ids": true,
+    "text_diff": "exact",
+    "require_byte_identical": true
+  }
+}

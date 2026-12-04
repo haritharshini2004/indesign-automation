@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Runtime Storage & Databases
+backend/storage/jobs/
+backend/storage/uploads/
+backend/storage/_tmp_assets/
+backend/storage/*.db
+*.sqlite
+*.sqlite3
+
+# Sample / Output InDesign & PDF Artifacts
+*.indd
+*.indt
+*.idml
+*.pdf
+*.spec.json
+*.validate.json
+
+# Environment & IDE
+.env
+.env.*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,85 @@
+{
+  "_comment": "Generic Teacher Guide (TG) configuration. All book/unit/publisher specifics live here.",
+  "page_sequence": [
+    "title_page",
+    "unit_narrative",
+    "materials_needed",
+    "check_your_readiness_a",
+    "check_your_readiness_b",
+    "section_opener",
+    "lesson_opener",
+    "warm_up",
+    "activities",
+    "lesson_synthesis",
+    "cool_down",
+    "practice_problems"
+  ],
+  "added_titles": {
+    "unit_narrative": "Unit Learning Goals",
+    "student_facing_task": "Student Facing Task"
+  },
+  "artifacts": {
+    "regex": [
+      "^\\d{2}/\\d{2}/\\d{4},\\s+\\d{2}:\\d{2}$",
+      "^https?://",
+      "^[a-z0-9.-]+\\.[a-z]{2,}/\\S+$",
+      "^\\d+\\s*/\\s*\\d+$"
+    ],
+    "margin_zones": {
+      "top_pt": 32.0,
+      "bottom_pt": 32.0
+    }
+  },
+  "digital_only": {
+    "regex": [
+      "\\b(Launch|Explore|Play)\\s+(the\\s+)?digital\\s+(applet|activity|tool)\\b",
+      "\\binteractive\\s+digital\\s+widget\\b",
+      "\\bclick\\s+here\\s+to\\s+open\\s+applet\\b"
+    ]
+  },
+  "roles": {
+    "rules": [
+      { "role": "section_opener", "regex": "^Section\\s+[A-Z0-9]+\\b" },
+      { "role": "lesson_opener", "regex": "^Lesson\\s+\\d+\\b" },
+      { "role": "warm_up", "regex": "^Warm-?up\\b" },
+      { "role": "activity", "regex": "^Activity\\s+\\d+\\b" },
+      { "role": "lesson_synthesis", "regex": "^Lesson\\s+Synthesis\\b" },
+      { "role": "cool_down", "regex": "^Cool-?down\\b" },
+      { "role": "practice_problems", "regex": "^Practice\\s+Problems\\b" },
+      { "role": "materials_needed", "regex": "^Materials\\s+Needed\\b" },
+      { "role": "check_your_readiness_a", "regex": "^Check\\s+Your\\s+Readiness\\s+A\\b" },
+      { "role": "check_your_readiness_b", "regex": "^Check\\s+Your\\s+Readiness\\s+B\\b" }
+    ]
+  },
+  "swatch_roles": {
+    "answer_magenta": {
+      "style_names": ["Answer", "Note for Evaluating Responses", "TG_Answer_Magenta"],
+      "swatch_names": ["Magenta", "Answer_Magenta", "C=0 M=100 Y=0 K=0"]
+    },
+    "ask_say_blue": {
+      "cue_words": ["ASK", "SAY"],
+      "char_style": "AskSayBlue",
+      "swatch_names": ["Blue", "AskSay_Blue", "Cyan"]
+    }
+  },
+  "standards": {
+    "sort_mode": "alphanumeric",
+    "regex": "\\b\\d+\\.[A-Z]{1,4}\\.[A-Z0-9]+(?:\\.[a-z0-9]+)?\\b"
+  },
+  "vocabulary": {
+    "source_order": ["bold_narrative", "key_terms"]
+  },
+  "title": {
+    "drop_words": ["Number Talk"]
+  },
+  "materials": {
+    "columns": ["Lesson", "Materials to Gather", "Materials to Copy"],
+    "empty_text": "none"
+  },
+  "layout": {
+    "min_gap_pt": 1.5
+  },
+  "ocr": {
+    "min_confidence": 0.7
+  }
+}
