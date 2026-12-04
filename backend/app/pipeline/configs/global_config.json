@@ -27,6 +27,14 @@
     "llm_fallback_threshold": 0.55,
     "heading_max_words": 18
   },
+  "template_fill": {
+    "enabled": true,
+    "min_match_score": 0.55,
+    "skip_template_item_penalty": -0.15,
+    "extra_content_penalty": -0.40,
+    "slot_order": "geometry",
+    "adjust": { "frame_position": true, "frame_padding": true }
+  },
   "boxes": {
     "allow_invented": false
   },

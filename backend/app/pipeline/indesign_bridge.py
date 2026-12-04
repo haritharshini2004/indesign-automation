@@ -206,3 +206,41 @@ def export_indd_to_idml(
         return False, res.stderr.strip()
 
     return False, "Unsupported OS for InDesign automation."
+
+
+def idml_to_indd_with_indesign(
+    idml_path: Path,
+    output_indd_path: Path,
+    output_pdf_path: Path,
+    configured_exe: str = "",
+) -> tuple[bool, str]:
+    """Open the generated template-preserving IDML in InDesign and save it as .indd (+ PDF). No relayout."""
+    exe = find_indesign_executable(configured_exe)
+    if exe is None:
+        return False, "Adobe InDesign is not installed on this host; native .indd generation requires an InDesign host."
+    script_path = EXTENDSCRIPT_DIR / "idml_to_indd.jsx"
+    if not script_path.exists():
+        return False, "ExtendScript idml_to_indd.jsx not found."
+
+    if platform.system() == "Windows":
+        ok, msg = _windows_indesign_do_script(
+            script_path.resolve(),
+            [str(idml_path.resolve()), str(output_indd_path.resolve()), str(output_pdf_path.resolve())],
+            timeout_sec=300,
+            exe_path=exe,
+        )
+        if ok and output_indd_path.exists():
+            return True, "Saved .indd from the template-preserving IDML via Adobe InDesign."
+        script_err = _read_script_error(output_indd_path)
+        return False, (f"{msg} ExtendScript error: {script_err}" if script_err else (msg or "InDesign ran but produced no .indd."))
+
+    if platform.system() == "Darwin":
+        osa = (
+            f'tell application "{exe.parent.parent.parent.stem}" to do script file "{script_path}" '
+            f'language javascript with arguments {{"{idml_path}", "{output_indd_path}", "{output_pdf_path}"}}'
+        )
+        res = subprocess.run(["osascript", "-e", osa], capture_output=True, text=True, timeout=300)
+        if res.returncode == 0 and output_indd_path.exists():
+            return True, "Saved .indd from the template-preserving IDML via Adobe InDesign."
+        return False, f"InDesign ExtendScript execution failed: {res.stderr.strip()}"
+    return False, "Adobe InDesign desktop automation is only supported on Windows and macOS."

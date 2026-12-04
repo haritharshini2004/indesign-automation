@@ -524,7 +524,10 @@ def _extract_template_spread_shell(tpl_zf: zipfile.ZipFile) -> tuple[bytes | Non
             spread_el.remove(extra_pg)
     spread_el.set("PageCount", "1")
 
-    strip_tags = {"TextFrame", "Rectangle", "GraphicLine", "Group", "Polygon", "Oval", "TextPath"}
+    strip_tags = {
+        "TextFrame", "Rectangle", "GraphicLine", "Group", "Polygon", "Oval", "TextPath",
+        "PDF", "EPS", "Image", "Sound", "Movie", "MultiStateObject", "Button", "MetadataPacketPreference",
+    }
     for ch in list(spread_el):
         if isinstance(ch.tag, str) and ch.tag.split("}")[-1] in strip_tags:
             spread_el.remove(ch)
@@ -1002,6 +1005,12 @@ def _build_positioned_spread_xml(
     m = template.margins
     master_self = "ub0" if template.extraction_method != "idml_xml" else (template.master_spreads[0].self_id if template.master_spreads else "ub0")
 
+    # Pick existing template object styles for graphics/lines/objects if available
+    default_gfx_style = next(
+        (os_s.self_id for os_s in template.object_styles if "$ID/" not in os_s.self_id and any(k in os_s.name.lower() for k in ("graphic", "image", "line", "box", "frame"))),
+        "ObjectStyle/$ID/[Normal Graphics Frame]",
+    )
+
     # Emit real <GraphicLine> objects for standalone rules/answer lines, and <Rectangle> for curved boxes / page borders
     table_boxes = [b.bbox for b in text_blocks if b.role == "table"]
     line_items: list[str] = []
@@ -1022,7 +1031,7 @@ def _build_positioned_spread_xml(
             stroke_swatch = _rgb_to_swatch_id(vec.stroke_rgb, swatch_lookup) if vec.stroke_rgb else (_rgb_to_swatch_id(vec.fill_rgb, swatch_lookup) if vec.fill_rgb else "Color/Black")
             line_items.append(
                 f'    <GraphicLine Self="{spread_id}_line_{v_idx}" ContentType="Unassigned" ItemLayer="u305" '
-                f'AppliedObjectStyle="ObjectStyle/$ID/[Normal Graphics Frame]" StrokeWeight="{max(0.5, vec.stroke_width):.2f}" '
+                f'AppliedObjectStyle="{escape(default_gfx_style)}" StrokeWeight="{max(0.5, vec.stroke_width):.2f}" '
                 f'StrokeColor="{escape(stroke_swatch)}" ItemTransform="1 0 0 1 0 0">\n'
                 f'      <Properties><PathGeometry><GeometryPathType PathOpen="true"><PathPointArray>\n'
                 f'        <PathPointType Anchor="{lx0} {ly0}" LeftDirection="{lx0} {ly0}" RightDirection="{lx0} {ly0}"/>\n'
@@ -1046,7 +1055,7 @@ def _build_positioned_spread_xml(
                 )
             vec_rect_items.append(
                 f'    <Rectangle Self="{spread_id}_vec_{v_idx}" ContentType="Unassigned" ItemLayer="u305" '
-                f'AppliedObjectStyle="ObjectStyle/$ID/[Normal Graphics Frame]"{stroke_attr}{corner_attr} ItemTransform="1 0 0 1 0 0">\n'
+                f'AppliedObjectStyle="{escape(default_gfx_style)}"{stroke_attr}{corner_attr} ItemTransform="1 0 0 1 0 0">\n'
                 f'{geom}\n'
                 f'    </Rectangle>'
             )
@@ -1144,7 +1153,7 @@ def _build_positioned_spread_xml(
             )
         else:
             rect_geom = _path_geometry_xml(bb.x0 + tx, bb.y0 + ty, bb.x1 + tx, bb.y1 + ty)
-            img_obj_style = s_attrs.get("applied_object_style_id") or (object_style_map or {}).get(img_blk.block_id) or "ObjectStyle/$ID/[Normal Graphics Frame]"
+            img_obj_style = s_attrs.get("applied_object_style_id") or (object_style_map or {}).get(img_blk.block_id) or default_gfx_style
             rect_items.append(
                 f'    <Rectangle Self="{spread_id}_rect_{idx}" ContentType="GraphicType" ItemLayer="u305" '
                 f'AppliedObjectStyle="{escape(img_obj_style)}" ItemTransform="1 0 0 1 0 0">\n'

@@ -6,7 +6,7 @@ import fitz
 
 from app.config import settings
 from app.pipeline.content_matcher import MatchPlan
-from app.pipeline.indesign_bridge import reconstruct_indd_with_indesign
+from app.pipeline.indesign_bridge import idml_to_indd_with_indesign, reconstruct_indd_with_indesign
 from app.pipeline.ir import DocumentBlock, DocumentIR, TemplateSpec
 from app.pipeline.pdf_renderer import render_reconstructed_pdf
 
@@ -43,14 +43,23 @@ def export_indd_and_pdf(
     payload_json_path = output_dir / "_bridge_payload.json"
     payload_json_path.write_text(json.dumps(payload_data), encoding="utf-8")
 
-    indd_ok, indd_msg = reconstruct_indd_with_indesign(
-        template_path=template_path,
-        payload_json_path=payload_json_path,
-        output_indd_path=indd_out_path,
-        output_idml_path=idml_path,
-        output_pdf_path=pdf_out_path,
-        configured_exe=settings.indesign_executable,
-    )
+    if (output_dir / "template_fill_report.json").exists():
+        # Template-preserving path: the IDML IS the document. Open it and save as .indd - no PDF-coordinate rebuild.
+        indd_ok, indd_msg = idml_to_indd_with_indesign(
+            idml_path=idml_path,
+            output_indd_path=indd_out_path,
+            output_pdf_path=pdf_out_path,
+            configured_exe=settings.indesign_executable,
+        )
+    else:
+        indd_ok, indd_msg = reconstruct_indd_with_indesign(
+            template_path=template_path,
+            payload_json_path=payload_json_path,
+            output_indd_path=indd_out_path,
+            output_idml_path=idml_path,
+            output_pdf_path=pdf_out_path,
+            configured_exe=settings.indesign_executable,
+        )
     payload_json_path.unlink(missing_ok=True)
 
     output_origin = "indesign" if indd_ok else "idml_fallback"
