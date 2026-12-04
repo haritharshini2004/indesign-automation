@@ -30,7 +30,7 @@ def detect_document_mode(pdf_path: Path, template_path: Path, requested_mode: st
     # Whole-token match only: "KDM_GA_IM_TG_EN_G6_U1" -> tg, but "settings_tgt" / "mytg1" must NOT flip the mode.
     combined = f"{pdf_path.stem} {template_path.stem}".lower()
     tokens = set(re.split(r"[^a-z0-9]+", combined))
-    if tokens & {"tg", "teacher", "teachers"}:
+    if tokens & {"tg", "te", "teacher", "teachers"}:
         return "tg"
     return "se"
 
