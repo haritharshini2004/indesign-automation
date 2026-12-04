@@ -1,0 +1,228 @@
+diff --git a/backend/app/extendscript/export_template_idml.jsx b/backend/app/extendscript/export_template_idml.jsx
+index f5b9662..9bb016f 100644
+--- a/backend/app/extendscript/export_template_idml.jsx
++++ b/backend/app/extendscript/export_template_idml.jsx
+@@ -1,5 +1,7 @@
+ // ExtendScript: Export a clean .idml copy from an .indd/.indt template without modifying it.
+-(function () {
++#include "_json_shim.jsxinc"
++var __scriptArgs = arguments;
++(function (arguments) {
+     if (arguments.length < 2) return;
+     var templatePath = File(arguments[0]);
+     var outIdmlPath = File(arguments[1]);
+@@ -10,7 +12,13 @@
+         var doc = app.open(templatePath, false);
+         doc.exportFile(ExportFormat.INDESIGN_MARKUP, outIdmlPath);
+         doc.close(SaveOptions.NO);
++    } catch (e) {
++        var ef = File(outIdmlPath.fsName + ".error.txt");
++        ef.encoding = "UTF-8"; ef.open("w");
++        ef.write(String(e) + (e.line ? " (line " + e.line + ")" : ""));
++        ef.close();
++        try { if (typeof doc !== "undefined" && doc && doc.isValid) doc.close(SaveOptions.NO); } catch (_) {}
+     } finally {
+         app.scriptPreferences.userInteractionLevel = prevUI;
+     }
+-})();
++})(__scriptArgs);
+diff --git a/backend/app/extendscript/inspect_template.jsx b/backend/app/extendscript/inspect_template.jsx
+index 1c1f63e..177fc6a 100644
+--- a/backend/app/extendscript/inspect_template.jsx
++++ b/backend/app/extendscript/inspect_template.jsx
+@@ -1,5 +1,7 @@
+ // ExtendScript: Inspect an Adobe InDesign template (.indt / .indd) and emit TemplateSpec JSON.
+-(function () {
++#include "_json_shim.jsxinc"
++var __scriptArgs = arguments;
++(function (arguments) {
+     if (arguments.length < 2) return;
+     var templatePath = File(arguments[0]);
+     var outJsonPath = File(arguments[1]);
+@@ -78,4 +80,4 @@
+     } finally {
+         app.scriptPreferences.userInteractionLevel = prevUI;
+     }
+-})();
++})(__scriptArgs);
+diff --git a/backend/app/extendscript/prepare_document.jsx b/backend/app/extendscript/prepare_document.jsx
+index 3e6655a..0e14328 100644
+--- a/backend/app/extendscript/prepare_document.jsx
++++ b/backend/app/extendscript/prepare_document.jsx
+@@ -1,5 +1,7 @@
+ // ExtendScript: Remediate an output .indd against a template .indd/.indt and save a clean .indd.
+-(function () {
++#include "_json_shim.jsxinc"
++var __scriptArgs = arguments;
++(function (arguments) {
+     if (arguments.length < 3) return;
+     var templatePath = File(arguments[0]);
+     var outputPath = File(arguments[1]);
+@@ -78,4 +80,4 @@
+     } finally {
+         app.scriptPreferences.userInteractionLevel = prevUI;
+     }
+-})();
++})(__scriptArgs);
+diff --git a/backend/app/extendscript/reconstruct.jsx b/backend/app/extendscript/reconstruct.jsx
+index ea1a34c..dd5c3d9 100644
+--- a/backend/app/extendscript/reconstruct.jsx
++++ b/backend/app/extendscript/reconstruct.jsx
+@@ -1,5 +1,7 @@
+ // ExtendScript: Reconstruct PDF content into native InDesign objects on a copy of the .indd template at PDF positions.
+-(function () {
++#include "_json_shim.jsxinc"
++var __scriptArgs = arguments;
++(function (arguments) {
+     if (arguments.length < 5) return;
+     var templatePath = File(arguments[0]);
+     var payloadPath = File(arguments[1]);
+@@ -104,7 +106,13 @@
+         doc.exportFile(ExportFormat.PDF_TYPE, outPdf);
+         doc.close(SaveOptions.NO);
+         if (tplCopy.exists) tplCopy.remove();
++    } catch (e) {
++        var ef = File(outIndd.fsName + ".error.txt");
++        ef.encoding = "UTF-8"; ef.open("w");
++        ef.write(String(e) + (e.line ? " (line " + e.line + ")" : ""));
++        ef.close();
++        try { if (typeof doc !== "undefined" && doc && doc.isValid) doc.close(SaveOptions.NO); } catch (_) {}
+     } finally {
+         app.scriptPreferences.userInteractionLevel = prevUI;
+     }
+-})();
++})(__scriptArgs);
+diff --git a/backend/app/extendscript/validate_document.jsx b/backend/app/extendscript/validate_document.jsx
+index 2ddd5dc..9ea8314 100644
+--- a/backend/app/extendscript/validate_document.jsx
++++ b/backend/app/extendscript/validate_document.jsx
+@@ -1,5 +1,7 @@
+ // ExtendScript: Comprehensive InDesign DOM inspection & optional PDF export for 10-module validation.
+-(function () {
++#include "_json_shim.jsxinc"
++var __scriptArgs = arguments;
++(function (arguments) {
+     if (arguments.length < 2) return;
+     var docPath = File(arguments[0]);
+     var outJsonPath = File(arguments[1]);
+@@ -326,4 +328,4 @@
+     } finally {
+         app.scriptPreferences.userInteractionLevel = prevUI;
+     }
+-})();
++})(__scriptArgs);
+diff --git a/backend/app/pipeline/indesign_bridge.py b/backend/app/pipeline/indesign_bridge.py
+index 8e63c88..a037069 100644
+--- a/backend/app/pipeline/indesign_bridge.py
++++ b/backend/app/pipeline/indesign_bridge.py
+@@ -82,6 +82,16 @@ def _windows_indesign_do_script(script_path: Path, args: list[str], timeout_sec:
+         return False, "Adobe InDesign COM automation timed out."
+ 
+ 
++def _read_script_error(out_path: Path) -> str:
++    err = Path(str(out_path) + ".error.txt")
++    if err.exists():
++        try:
++            return err.read_text(encoding="utf-8").strip()
++        finally:
++            err.unlink(missing_ok=True)
++    return ""
++
++
+ def inspect_template_with_indesign(
+     template_path: Path,
+     configured_exe: str = "",
+@@ -96,7 +106,7 @@ def inspect_template_with_indesign(
+ 
+     out_json = template_path.with_suffix(".spec.json")
+     if platform.system() == "Windows":
+-        ok, _ = _windows_indesign_do_script(script_path.resolve(), [str(template_path.resolve()), str(out_json.resolve())], timeout_sec=45, exe_path=exe)
++        ok, _ = _windows_indesign_do_script(script_path.resolve(), [str(template_path.resolve()), str(out_json.resolve())], timeout_sec=180, exe_path=exe)
+         if not ok:
+             return None
+     elif platform.system() == "Darwin":
+@@ -139,12 +149,13 @@ def reconstruct_indd_with_indesign(
+                 str(output_idml_path.resolve()),
+                 str(output_pdf_path.resolve()),
+             ],
+-            timeout_sec=60,
++            timeout_sec=300,
+             exe_path=exe,
+         )
+         if ok and output_indd_path.exists():
+             return True, "Generated native .indd via Adobe InDesign ExtendScript."
+-        return False, msg
++        script_err = _read_script_error(output_indd_path)
++        return False, (f"{msg} ExtendScript error: {script_err}" if script_err else (msg or "InDesign ran but produced no .indd (script did not execute)."))
+ 
+     if platform.system() == "Darwin":
+         osa = (
+@@ -176,12 +187,13 @@ def export_indd_to_idml(
+         ok, msg = _windows_indesign_do_script(
+             script_path.resolve(),
+             [str(template_path.resolve()), str(out_idml_path.resolve())],
+-            timeout_sec=60,
++            timeout_sec=180,
+             exe_path=exe,
+         )
+         if ok and out_idml_path.exists():
+             return True, "Exported template copy to IDML."
+-        return False, msg
++        script_err = _read_script_error(out_idml_path)
++        return False, (f"{msg} ExtendScript error: {script_err}" if script_err else (msg or "InDesign ran but produced no IDML (script did not execute)."))
+ 
+     if platform.system() == "Darwin":
+         osa = (
+diff --git a/backend/app/pipeline/orchestrator.py b/backend/app/pipeline/orchestrator.py
+index 7193d25..82e501d 100644
+--- a/backend/app/pipeline/orchestrator.py
++++ b/backend/app/pipeline/orchestrator.py
+@@ -1,4 +1,5 @@
+ import json
++import re
+ from pathlib import Path
+ from typing import Callable, Optional
+ 
+@@ -8,7 +9,7 @@ from app.pipeline.catalog import build_template_catalog, save_catalog_json
+ from app.pipeline.clean import clean_document
+ from app.pipeline.export import export_indd_and_pdf
+ from app.pipeline.extract import extract_pdf
+-from app.pipeline.indesign_bridge import export_indd_to_idml, inspect_template_with_indesign
++from app.pipeline.indesign_bridge import export_indd_to_idml, find_indesign_executable, inspect_template_with_indesign
+ from app.pipeline.layout_match import match_page_layouts
+ from app.pipeline.map_styles import map_blocks_to_catalog
+ from app.pipeline.report import write_validation_reports
+@@ -26,8 +27,10 @@ def detect_document_mode(pdf_path: Path, template_path: Path, requested_mode: st
+     req = (requested_mode or "auto").lower().strip()
+     if req in ("se", "tg"):
+         return req
+-    combined = f"{pdf_path.name} {template_path.name}".lower()
+-    if any(tok in combined for tok in ("_tg_", "_tg.", "tg_", "teacher", "teacher_guide")):
++    # Whole-token match only: "KDM_GA_IM_TG_EN_G6_U1" -> tg, but "settings_tgt" / "mytg1" must NOT flip the mode.
++    combined = f"{pdf_path.stem} {template_path.stem}".lower()
++    tokens = set(re.split(r"[^a-z0-9]+", combined))
++    if tokens & {"tg", "teacher", "teachers"}:
+         return "tg"
+     return "se"
+ 
+@@ -72,6 +75,12 @@ def run_reconstruction_pipeline(
+         if exported_ok and tpl_copy_idml.exists():
+             effective_tpl_path = tpl_copy_idml
+         else:
++            if find_indesign_executable(settings.indesign_executable) is not None:
++                # InDesign IS installed, so a failed export is a real error. Falling back would silently
++                # rebuild styles/masters from scratch (Times New Roman + NormalParagraphStyle) instead of the template.
++                raise RuntimeError(
++                    f"Template .indd -> .idml export failed, refusing to fall back to a synthetic template: {export_msg}"
++                )
+             tpl_export_warning = (
+                 f"Could not convert .indd template to .idml copy via InDesign COM ({export_msg}). "
+                 "Output IDML fell back to binary container metadata instead of full template XML cloning."
+@@ -153,6 +162,7 @@ def run_reconstruction_pipeline(
+         source_map=source_map,
+     )
+     report["document_mode"] = resolved_mode
++    report["template_cloned_from_idml"] = bool(template_spec.raw_idml_path)
+     if resolved_mode == "tg":
+         tg_model = parse_tg_curriculum(cleaned_ir)
+         tg_val = validate_tg_rules(

@@ -73,16 +73,36 @@ interface JobDetail extends JobSummary {
 }
 
 const STAGE_LABELS: Record<string, string> = {
-  queued: "Queued",
+  queued: "Queued — waiting to start",
   starting: "Initializing pipeline",
+  stage_1_extract_pdf: "Stage 1: Extracting PDF text, images & tables",
+  stage_1_clean_stream: "Stage 1: Cleaning artifacts & building content stream",
   stage_1_analyze_pdf: "Stage 1: Analyzing PDF content & layout",
-  stage_2_analyze_template: "Stage 2: Extracting InDesign template styles",
+  stage_2_export_indd_template: "Stage 2: Converting .indd template to .idml copy via InDesign",
+  stage_2_analyze_template: "Stage 2: Indexing template styles, swatches & hashes",
+  stage_2_build_catalog: "Stage 2: Building template style catalog",
+  stage_3_match_layouts: "Stage 3: Matching PDF pages to template spreads",
+  stage_3_match_styles: "Stage 3: Mapping content blocks to template styles",
   stage_3_match_content: "Stage 3: Matching content to template styles",
+  stage_4_build_idml: "Stage 4: Cloning template & building IDML package",
+  stage_4_export_indd_pdf: "Stage 4: Generating native .indd & preview PDF",
   stage_4_generate_document: "Stage 4: Reconstructing IDML, PDF & INDD",
   stage_5_quality_assurance: "Stage 5: Running quality assurance & visual diff",
   completed: "Completed",
   failed: "Failed",
 };
+
+function formatDuration(totalSec: number): string {
+  const sec = Math.max(0, Math.round(totalSec));
+  const mins = Math.floor(sec / 60);
+  const rem = sec % 60;
+  return mins > 0 ? `${mins}m ${rem}s` : `${rem}s`;
+}
+
+function parseUtcMs(iso: string): number {
+  const hasTz = /(?:Z|[+-]\d{2}:\d{2})$/.test(iso);
+  return new Date(hasTz ? iso : `${iso}Z`).getTime();
+}
 
 export default function App() {
   const [pathname, setPathname] = useState<string>(() => window.location.pathname);
@@ -143,12 +163,21 @@ export default function App() {
   useEffect(() => {
     if (!selectedJobId) return;
     fetchJobDetail(selectedJobId);
+  }, [selectedJobId]);
+
+  const hasActiveJob =
+    selectedJob?.status === "queued" ||
+    selectedJob?.status === "processing" ||
+    jobs.some((j) => j.status === "queued" || j.status === "processing");
+
+  useEffect(() => {
+    if (!selectedJobId || !hasActiveJob) return;
     const timer = setInterval(() => {
       fetchJobs();
       fetchJobDetail(selectedJobId);
-    }, 1500);
+    }, 2000);
     return () => clearInterval(timer);
-  }, [selectedJobId]);
+  }, [selectedJobId, hasActiveJob]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -282,7 +311,7 @@ export default function App() {
           </section>
 
           <section className="card">
-            <h2>Recent Jobs</h2>
+            <h2>Recent Jobs (Last 10)</h2>
             {jobs.length === 0 && <p style={{ fontSize: 13, color: "var(--muted)" }}>No conversion jobs yet.</p>}
             {jobs.map((j) => (
               <div
@@ -318,6 +347,19 @@ export default function App() {
                 <div className="progress-bar">
                   <div className="progress-fill" style={{ width: `${selectedJob.progress}%` }} />
                 </div>
+                {(selectedJob.status === "processing" || selectedJob.status === "queued") && (() => {
+                  const createdMs = parseUtcMs(selectedJob.created_at);
+                  const elapsedSec = Math.max(1, (Date.now() - createdMs) / 1000);
+                  const pct = selectedJob.progress;
+                  const remSec = pct > 0 && pct < 100 ? (elapsedSec * (100 - pct)) / pct : null;
+                  const etaStr = remSec !== null ? new Date(Date.now() + remSec * 1000).toLocaleTimeString() : null;
+                  return (
+                    <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 6 }}>
+                      Elapsed: {formatDuration(elapsedSec)}
+                      {remSec !== null && etaStr ? ` · Est. remaining: ~${formatDuration(remSec)} (Est. finish: ${etaStr})` : " · Calculating ETA..."}
+                    </div>
+                  );
+                })()}
                 {selectedJob.error_message && (
                   <p style={{ color: "#b83a2d", fontSize: 13, marginTop: 8 }}>{selectedJob.error_message}</p>
                 )}

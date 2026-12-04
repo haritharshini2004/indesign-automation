@@ -35,7 +35,10 @@ def find_indesign_executable(configured_path: str = "") -> Optional[Path]:
 
 
 def _windows_indesign_do_script(script_path: Path, args: list[str], timeout_sec: int = 60, exe_path: Optional[Path] = None) -> tuple[bool, str]:
-    arg_list = ", ".join(f'"{a}"' for a in args)
+    js_script = str(script_path).replace("\\", "/")
+    js_args = ", ".join(json.dumps(str(a).replace("\\", "/")) for a in args)
+    js_bootstrap = f'app.doScript(File({json.dumps(js_script)}), ScriptLanguage.JAVASCRIPT, [{js_args}]);'
+    ps_js = js_bootstrap.replace("'", "''")
     exe_str = str(exe_path) if exe_path else ""
     ps_cmd = (
         "$ErrorActionPreference = 'Stop'; "
@@ -51,24 +54,24 @@ def _windows_indesign_do_script(script_path: Path, args: list[str], timeout_sec:
         "  try { $app = [Runtime.InteropServices.Marshal]::GetActiveObject($progId); if ($null -ne $app) { break } } catch {} "
         "}; "
         "if ($null -eq $app) { "
-        "  $running = Get-Process -Name 'InDesign' -ErrorAction SilentlyContinue; "
-        "  if (-not $running) { "
-        "    foreach ($progId in ($progIds | Select-Object -Unique)) { "
-        "      try { $app = New-Object -ComObject $progId; if ($null -ne $app) { break } } catch {} "
-        "    } "
-        f"    if ($null -eq $app -and '{exe_str}' -ne '' -and (Test-Path '{exe_str}')) {{ "
+        "  foreach ($progId in ($progIds | Select-Object -Unique)) { "
+        "    try { $app = New-Object -ComObject $progId; if ($null -ne $app) { break } } catch {} "
+        "  } "
+        "  if ($null -eq $app) { "
+        "    $running = Get-Process -Name 'InDesign' -ErrorAction SilentlyContinue; "
+        f"    if (-not $running -and '{exe_str}' -ne '' -and (Test-Path '{exe_str}')) {{ "
         f"      Start-Process -FilePath '{exe_str}' -WindowStyle Minimized; "
         "      for ($w = 0; $w -lt 30 -and $null -eq $app; $w++) { "
         "        Start-Sleep -Seconds 1; "
         "        foreach ($progId in ($progIds | Select-Object -Unique)) { "
-        "          try { $app = [Runtime.InteropServices.Marshal]::GetActiveObject($progId); if ($null -ne $app) { break } } catch {} "
+        "          try { $app = New-Object -ComObject $progId; if ($null -ne $app) { break } } catch {} "
         "        } "
         "      } "
         "    } "
         "  } "
         "}; "
         "if ($null -eq $app) { Write-Error 'CO_E_SERVER_EXEC_FAILURE'; exit 2 }; "
-        f"$app.DoScript('{script_path}', 1246973031, @({arg_list}))"
+        f"try {{ $app.DoScript('{ps_js}', [int]1246973031, [object[]]@()) }} catch {{ Write-Error ($_.Exception.Message); exit 3 }}"
     )
     try:
         res = subprocess.run(["powershell", "-NoProfile", "-Command", ps_cmd], capture_output=True, text=True, timeout=timeout_sec)
@@ -77,9 +80,19 @@ def _windows_indesign_do_script(script_path: Path, args: list[str], timeout_sec:
         err = (res.stderr or res.stdout or "").strip()
         if res.returncode == 2 or "80080005" in err or "CO_E_SERVER_EXEC_FAILURE" in err:
             return False, "Adobe InDesign COM server did not respond (ensure InDesign is open and running at the same privilege level)."
-        return False, "Adobe InDesign ExtendScript could not run on this host."
+        return False, f"Adobe InDesign ExtendScript could not run on this host: {err[:300]}"
     except subprocess.TimeoutExpired:
         return False, "Adobe InDesign COM automation timed out."
+
+
+def _read_script_error(out_path: Path) -> str:
+    err = Path(str(out_path) + ".error.txt")
+    if err.exists():
+        try:
+            return err.read_text(encoding="utf-8").strip()
+        finally:
+            err.unlink(missing_ok=True)
+    return ""
 
 
 def inspect_template_with_indesign(
@@ -96,7 +109,7 @@ def inspect_template_with_indesign(
 
     out_json = template_path.with_suffix(".spec.json")
     if platform.system() == "Windows":
-        ok, _ = _windows_indesign_do_script(script_path.resolve(), [str(template_path.resolve()), str(out_json.resolve())], timeout_sec=45, exe_path=exe)
+        ok, _ = _windows_indesign_do_script(script_path.resolve(), [str(template_path.resolve()), str(out_json.resolve())], timeout_sec=180, exe_path=exe)
         if not ok:
             return None
     elif platform.system() == "Darwin":
@@ -139,12 +152,13 @@ def reconstruct_indd_with_indesign(
                 str(output_idml_path.resolve()),
                 str(output_pdf_path.resolve()),
             ],
-            timeout_sec=60,
+            timeout_sec=300,
             exe_path=exe,
         )
         if ok and output_indd_path.exists():
             return True, "Generated native .indd via Adobe InDesign ExtendScript."
-        return False, msg
+        script_err = _read_script_error(output_indd_path)
+        return False, (f"{msg} ExtendScript error: {script_err}" if script_err else (msg or "InDesign ran but produced no .indd (script did not execute)."))
 
     if platform.system() == "Darwin":
         osa = (
@@ -176,12 +190,13 @@ def export_indd_to_idml(
         ok, msg = _windows_indesign_do_script(
             script_path.resolve(),
             [str(template_path.resolve()), str(out_idml_path.resolve())],
-            timeout_sec=60,
+            timeout_sec=180,
             exe_path=exe,
         )
         if ok and out_idml_path.exists():
             return True, "Exported template copy to IDML."
-        return False, msg
+        script_err = _read_script_error(out_idml_path)
+        return False, (f"{msg} ExtendScript error: {script_err}" if script_err else (msg or "InDesign ran but produced no IDML (script did not execute)."))
 
     if platform.system() == "Darwin":
         osa = (

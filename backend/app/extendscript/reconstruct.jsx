@@ -1,5 +1,7 @@
 // ExtendScript: Reconstruct PDF content into native InDesign objects on a copy of the .indd template at PDF positions.
-(function () {
+#include "_json_shim.jsxinc"
+var __scriptArgs = arguments;
+(function (arguments) {
     if (arguments.length < 5) return;
     var templatePath = File(arguments[0]);
     var payloadPath = File(arguments[1]);
@@ -104,7 +106,13 @@
         doc.exportFile(ExportFormat.PDF_TYPE, outPdf);
         doc.close(SaveOptions.NO);
         if (tplCopy.exists) tplCopy.remove();
+    } catch (e) {
+        var ef = File(outIndd.fsName + ".error.txt");
+        ef.encoding = "UTF-8"; ef.open("w");
+        ef.write(String(e) + (e.line ? " (line " + e.line + ")" : ""));
+        ef.close();
+        try { if (typeof doc !== "undefined" && doc && doc.isValid) doc.close(SaveOptions.NO); } catch (_) {}
     } finally {
         app.scriptPreferences.userInteractionLevel = prevUI;
     }
-})();
+})(__scriptArgs);

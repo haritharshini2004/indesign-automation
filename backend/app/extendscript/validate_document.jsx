@@ -1,5 +1,7 @@
 // ExtendScript: Comprehensive InDesign DOM inspection & optional PDF export for 10-module validation.
-(function () {
+#include "_json_shim.jsxinc"
+var __scriptArgs = arguments;
+(function (arguments) {
     if (arguments.length < 2) return;
     var docPath = File(arguments[0]);
     var outJsonPath = File(arguments[1]);
@@ -326,4 +328,4 @@
     } finally {
         app.scriptPreferences.userInteractionLevel = prevUI;
     }
-})();
+})(__scriptArgs);

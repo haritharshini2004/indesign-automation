@@ -1,6 +1,6 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Optional
-from pydantic import BaseModel
+from pydantic import BaseModel, field_serializer
 
 
 class JobSummary(BaseModel):
@@ -13,6 +13,12 @@ class JobSummary(BaseModel):
     error_message: Optional[str] = None
     created_at: datetime
     updated_at: datetime
+
+    @field_serializer("created_at", "updated_at")
+    def _serialize_utc(self, dt: datetime) -> str:
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.isoformat()
 
     model_config = {"from_attributes": True}
 

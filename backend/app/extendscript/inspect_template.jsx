@@ -1,5 +1,7 @@
 // ExtendScript: Inspect an Adobe InDesign template (.indt / .indd) and emit TemplateSpec JSON.
-(function () {
+#include "_json_shim.jsxinc"
+var __scriptArgs = arguments;
+(function (arguments) {
     if (arguments.length < 2) return;
     var templatePath = File(arguments[0]);
     var outJsonPath = File(arguments[1]);
@@ -78,4 +80,4 @@
     } finally {
         app.scriptPreferences.userInteractionLevel = prevUI;
     }
-})();
+})(__scriptArgs);

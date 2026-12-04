@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 from typing import Callable, Optional
 
@@ -8,7 +9,7 @@ from app.pipeline.catalog import build_template_catalog, save_catalog_json
 from app.pipeline.clean import clean_document
 from app.pipeline.export import export_indd_and_pdf
 from app.pipeline.extract import extract_pdf
-from app.pipeline.indesign_bridge import export_indd_to_idml, inspect_template_with_indesign
+from app.pipeline.indesign_bridge import export_indd_to_idml, find_indesign_executable, inspect_template_with_indesign
 from app.pipeline.layout_match import match_page_layouts
 from app.pipeline.map_styles import map_blocks_to_catalog
 from app.pipeline.report import write_validation_reports
@@ -26,8 +27,10 @@ def detect_document_mode(pdf_path: Path, template_path: Path, requested_mode: st
     req = (requested_mode or "auto").lower().strip()
     if req in ("se", "tg"):
         return req
-    combined = f"{pdf_path.name} {template_path.name}".lower()
-    if any(tok in combined for tok in ("_tg_", "_tg.", "tg_", "teacher", "teacher_guide")):
+    # Whole-token match only: "KDM_GA_IM_TG_EN_G6_U1" -> tg, but "settings_tgt" / "mytg1" must NOT flip the mode.
+    combined = f"{pdf_path.stem} {template_path.stem}".lower()
+    tokens = set(re.split(r"[^a-z0-9]+", combined))
+    if tokens & {"tg", "teacher", "teachers"}:
         return "tg"
     return "se"
 
@@ -49,12 +52,13 @@ def run_reconstruction_pipeline(
             on_progress(stage, pct)
 
     # Stage 1: Extract -> Clean -> Unified Content Stream
-    _notify("stage_1_analyze_pdf", 15)
+    _notify("stage_1_extract_pdf", 10)
     raw_ir = extract_pdf(
         pdf_path=pdf_path,
         assets_dir=assets_dir,
         tesseract_cmd=settings.tesseract_cmd or None,
     )
+    _notify("stage_1_clean_stream", 22)
     cleaned_ir, removed_log = clean_document(raw_ir, mode=resolved_mode)
     stream_result = build_unified_content_stream(cleaned_ir)
     if removed_log:
@@ -63,7 +67,7 @@ def run_reconstruction_pipeline(
     (output_dir / "stage1_extract.json").write_text(cleaned_ir.model_dump_json(indent=2), encoding="utf-8")
 
     # Stage 2: Template Catalog + Duplicate Style Check + Layout Fingerprints
-    _notify("stage_2_analyze_template", 35)
+    _notify("stage_2_export_indd_template", 28)
     effective_tpl_path = template_path
     tpl_export_warning: Optional[str] = None
     if template_path.suffix.lower() in (".indd", ".indt"):
@@ -72,17 +76,25 @@ def run_reconstruction_pipeline(
         if exported_ok and tpl_copy_idml.exists():
             effective_tpl_path = tpl_copy_idml
         else:
+            if find_indesign_executable(settings.indesign_executable) is not None:
+                # InDesign IS installed, so a failed export is a real error. Falling back would silently
+                # rebuild styles/masters from scratch (Times New Roman + NormalParagraphStyle) instead of the template.
+                raise RuntimeError(
+                    f"Template .indd -> .idml export failed, refusing to fall back to a synthetic template: {export_msg}"
+                )
             tpl_export_warning = (
                 f"Could not convert .indd template to .idml copy via InDesign COM ({export_msg}). "
                 "Output IDML fell back to binary container metadata instead of full template XML cloning."
             )
 
+    _notify("stage_2_analyze_template", 36)
     template_spec = analyze_template(
         template_path=effective_tpl_path,
         indesign_inspector=lambda p: inspect_template_with_indesign(p, settings.indesign_executable),
     )
     if tpl_export_warning:
         template_spec.warnings.append(tpl_export_warning)
+    _notify("stage_2_build_catalog", 44)
     catalog, duplicates, template_layouts = build_template_catalog(template_spec)
     save_catalog_json(catalog, output_dir, resolved_mode)
     if template_spec.metadata:
@@ -92,13 +104,14 @@ def run_reconstruction_pipeline(
         )
 
     # Stage 3: Page Layout Matching + Style Mapping Ladder
-    _notify("stage_3_match_content", 55)
+    _notify("stage_3_match_layouts", 52)
     layout_matches = match_page_layouts(
         doc_ir=cleaned_ir,
         stream_blocks=stream_result.blocks,
         template_layouts=template_layouts,
         mode=resolved_mode,
     )
+    _notify("stage_3_match_styles", 60)
     match_plan = map_blocks_to_catalog(
         doc_ir=cleaned_ir,
         template=template_spec,
@@ -109,7 +122,7 @@ def run_reconstruction_pipeline(
     (output_dir / "stage3_match_plan.json").write_text(match_plan.model_dump_json(indent=2), encoding="utf-8")
 
     # Stage 4: Build IDML (threaded template frames, zero overrides) & Export INDD/PDF
-    _notify("stage_4_generate_document", 75)
+    _notify("stage_4_build_idml", 70)
     idml_path = output_dir / "final_document.idml"
     pdf_out_path = output_dir / "final_document.pdf"
     indd_out_path = output_dir / "final_document.indd"
@@ -122,6 +135,7 @@ def run_reconstruction_pipeline(
         stream_blocks=stream_result.blocks,
         mode=resolved_mode,
     )
+    _notify("stage_4_export_indd_pdf", 82)
     export_info = export_indd_and_pdf(
         doc_ir=cleaned_ir,
         template_spec=template_spec,
@@ -153,6 +167,7 @@ def run_reconstruction_pipeline(
         source_map=source_map,
     )
     report["document_mode"] = resolved_mode
+    report["template_cloned_from_idml"] = bool(template_spec.raw_idml_path)
     if resolved_mode == "tg":
         tg_model = parse_tg_curriculum(cleaned_ir)
         tg_val = validate_tg_rules(

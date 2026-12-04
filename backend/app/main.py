@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.database import Base, engine, get_db
+from app.database import Base, SessionLocal, engine, get_db
 from app.models import ConversionJob, TemplateRecord
 from app.pipeline.indd_preparer import prepare_indesign_document
 from app.pipeline.indd_validator import validate_indesign_output
@@ -20,6 +20,22 @@ from app.worker import process_conversion_job
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title=settings.app_name, version="1.0.0")
+
+
+@app.on_event("startup")
+def _recover_interrupted_jobs() -> None:
+    db = SessionLocal()
+    try:
+        stale = db.query(ConversionJob).filter(ConversionJob.status.in_(["queued", "processing"])).all()
+        for job in stale:
+            job.status = "failed"
+            job.current_stage = "failed"
+            if not job.error_message:
+                job.error_message = "Job interrupted by server restart; please resubmit."
+        if stale:
+            db.commit()
+    finally:
+        db.close()
 
 app.add_middleware(
     CORSMiddleware,
@@ -51,6 +67,29 @@ def _sha256_file(path: Path) -> str:
 @app.get("/api/health")
 def health():
     return {"status": "ok"}
+
+
+def _prune_old_jobs(db: Session, keep: int = 10) -> None:
+    """Keep only the most recent `keep` jobs on disk and in the database."""
+    old_jobs = (
+        db.query(ConversionJob)
+        .order_by(ConversionJob.created_at.desc())
+        .offset(keep)
+        .all()
+    )
+    removed = False
+    for oj in old_jobs:
+        if oj.status in ("queued", "processing"):
+            continue
+        if oj.output_dir:
+            shutil.rmtree(oj.output_dir, ignore_errors=True)
+        upload_dir = settings.uploads_dir / oj.id
+        if upload_dir.exists():
+            shutil.rmtree(upload_dir, ignore_errors=True)
+        db.delete(oj)
+        removed = True
+    if removed:
+        db.commit()
 
 
 @app.post("/api/jobs", response_model=JobSummary)
@@ -109,6 +148,7 @@ def create_job(
     db.add(job)
     db.commit()
     db.refresh(job)
+    _prune_old_jobs(db, keep=10)
 
     background_tasks.add_task(process_conversion_job, job.id, document_mode)
     return job
@@ -116,7 +156,8 @@ def create_job(
 
 @app.get("/api/jobs", response_model=list[JobSummary])
 def list_jobs(db: Session = Depends(get_db)):
-    return db.query(ConversionJob).order_by(ConversionJob.created_at.desc()).limit(50).all()
+    _prune_old_jobs(db, keep=10)
+    return db.query(ConversionJob).order_by(ConversionJob.created_at.desc()).limit(10).all()
 
 
 @app.get("/api/jobs/{job_id}", response_model=JobDetail)

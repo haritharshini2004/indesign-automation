@@ -1,5 +1,7 @@
 // ExtendScript: Remediate an output .indd against a template .indd/.indt and save a clean .indd.
-(function () {
+#include "_json_shim.jsxinc"
+var __scriptArgs = arguments;
+(function (arguments) {
     if (arguments.length < 3) return;
     var templatePath = File(arguments[0]);
     var outputPath = File(arguments[1]);
@@ -78,4 +80,4 @@
     } finally {
         app.scriptPreferences.userInteractionLevel = prevUI;
     }
-})();
+})(__scriptArgs);
