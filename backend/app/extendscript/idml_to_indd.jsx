@@ -13,8 +13,30 @@ var __scriptArgs = arguments;
     var doc = null;
     try {
         doc = app.open(idmlPath, false);
+        // Relink any image links to the sibling Links folder so images load cleanly in INDD and PDF
+        var linksFolder = Folder(idmlPath.parent.fsName + "/Links");
+        if (linksFolder.exists) {
+            for (var li = 0; li < doc.links.length; li++) {
+                try {
+                    var lnk = doc.links[li];
+                    if (lnk.status !== LinkStatus.NORMAL) {
+                        var cand = File(linksFolder.fsName + "/" + lnk.name);
+                        if (cand.exists) {
+                            lnk.relink(cand);
+                        }
+                    }
+                    if (lnk.status === LinkStatus.LINK_OUT_OF_DATE) {
+                        lnk.update();
+                    }
+                    if (lnk.status === LinkStatus.NORMAL) {
+                        lnk.unlink();
+                    }
+                } catch (_) {}
+            }
+        }
         doc.save(outIndd);
         doc.exportFile(ExportFormat.PDF_TYPE, outPdf);
+        try { doc.exportFile(ExportFormat.INDESIGN_MARKUP, idmlPath); } catch (_) {}
         doc.close(SaveOptions.NO);
     } catch (e) {
         var ef = File(outIndd.fsName + ".error.txt");

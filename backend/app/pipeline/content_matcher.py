@@ -4,6 +4,7 @@ from typing import Any, Literal, Optional
 from pydantic import BaseModel, Field
 
 from app.pipeline.ir import BlockRole, DocumentBlock, DocumentIR, TemplateSpec
+from app.pipeline.list_utils import normalize_for_match
 from app.pipeline.style_catalog import load_mode_config
 
 
@@ -75,7 +76,9 @@ def _match_against_template_snippets(
     clean = text.strip()
     if not clean or not snippets or len(clean) > 160:
         return None, None, None, None
-    low = clean.lower()
+    low = normalize_for_match(clean)
+    if not low:
+        return None, None, None, None
     tokens_a = set(re.findall(r"[a-z0-9]+", low))
     best_score = 0.0
     best_snippet: Optional[dict[str, str]] = None
@@ -83,7 +86,9 @@ def _match_against_template_snippets(
         s_txt = snip.get("text", "").strip()
         if not s_txt:
             continue
-        s_low = s_txt.lower()
+        s_low = normalize_for_match(s_txt)
+        if not s_low:
+            continue
         tokens_b = set(re.findall(r"[a-z0-9]+", s_low))
         jaccard = (len(tokens_a & tokens_b) / len(tokens_a | tokens_b)) if (tokens_a and tokens_b) else 0.0
         seq_ratio = SequenceMatcher(None, low[:80], s_low[:80]).ratio()

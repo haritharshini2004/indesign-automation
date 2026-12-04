@@ -11,6 +11,7 @@ from lxml import etree
 
 from app.pipeline.content_matcher import MatchPlan
 from app.pipeline.ir import DocumentBlock, DocumentIR, TemplateSpec
+from app.pipeline.list_utils import strip_list_markers
 from app.pipeline.stream_builder import ContentStreamResult
 
 
@@ -18,7 +19,7 @@ OVERRIDE_ATTRS = {"PointSize", "FillColor", "Justification", "FontStyle", "Space
 
 
 def _normalize_words(text: str) -> list[str]:
-    return re.findall(r"\w+", text.lower())
+    return re.findall(r"\w+", strip_list_markers(text).lower())
 
 
 def verify_byte_identical_to_template(

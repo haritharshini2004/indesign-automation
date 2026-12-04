@@ -12,6 +12,7 @@ import pdfplumber
 
 from app.config import settings
 from app.pipeline.indesign_bridge import EXTENDSCRIPT_DIR, _windows_indesign_do_script, find_indesign_executable
+from app.pipeline.list_utils import normalize_for_match, strip_list_markers
 from app.pipeline.qa_validator import _inspect_idml_compliance, verify_byte_identical_to_template
 from app.pipeline.template_analyzer import analyze_template
 
@@ -21,11 +22,11 @@ NUMBER_RE = re.compile(r"\b\d+(?:[.,]\d+)*\b")
 
 
 def _normalize_words(text: str) -> list[str]:
-    return re.findall(r"\w+", text.lower())
+    return re.findall(r"\w+", strip_list_markers(text).lower())
 
 
 def _normalize_line(text: str) -> str:
-    return re.sub(r"\s+", " ", text).strip().lower()
+    return normalize_for_match(text)
 
 
 def _extract_pdf_rich(pdf_path: Path) -> dict[str, Any]:

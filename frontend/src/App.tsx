@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { CheckCircle2, Download, FileText, Layers, Loader2, Play, RefreshCw, ShieldCheck } from "lucide-react";
+import { BookOpen, CheckCircle2, Download, FileText, Layers, Loader2, Play, RefreshCw, ShieldCheck } from "lucide-react";
+import TgAutomationPage from "./TgAutomationPage";
 import ValidationPage from "./ValidationPage";
 
 interface JobSummary {
@@ -234,6 +235,7 @@ export default function App() {
   const report = selectedJob?.report_json;
   const qa = report?.quality_checks;
   const isValidationRoute = pathname === "/validation" || pathname.startsWith("/validation/");
+  const isTgRoute = pathname === "/tg" || pathname.startsWith("/tg/");
 
   return (
     <div className="layout">
@@ -245,10 +247,17 @@ export default function App() {
         <div className="nav-tabs">
           <button
             type="button"
-            className={`nav-tab ${!isValidationRoute ? "active" : ""}`}
+            className={`nav-tab ${!isValidationRoute && !isTgRoute ? "active" : ""}`}
             onClick={() => navigate("/")}
           >
             <Layers size={14} /> Reconstruction
+          </button>
+          <button
+            type="button"
+            className={`nav-tab ${isTgRoute ? "active" : ""}`}
+            onClick={() => navigate("/tg")}
+          >
+            <BookOpen size={14} /> TG Automation
           </button>
           <button
             type="button"
@@ -257,7 +266,7 @@ export default function App() {
           >
             <ShieldCheck size={14} /> Validation
           </button>
-          {!isValidationRoute && (
+          {!isValidationRoute && !isTgRoute && (
             <button className="btn btn-secondary" onClick={fetchJobs}>
               <RefreshCw size={14} /> Refresh
             </button>
@@ -265,7 +274,9 @@ export default function App() {
         </div>
       </header>
 
-      {isValidationRoute ? (
+      {isTgRoute ? (
+        <TgAutomationPage />
+      ) : isValidationRoute ? (
         <ValidationPage />
       ) : (
       <div className="grid">

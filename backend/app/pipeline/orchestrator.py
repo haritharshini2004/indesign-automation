@@ -15,6 +15,7 @@ from app.pipeline.map_styles import map_blocks_to_catalog
 from app.pipeline.report import write_validation_reports
 from app.pipeline.stream import build_unified_content_stream
 from app.pipeline.template_analyzer import analyze_template
+from app.pipeline.tg_automation import detect_tg_profile, normalize_tg_ir
 from app.pipeline.tg_parser import parse_tg_curriculum
 from app.pipeline.tg_validator import validate_tg_rules
 from app.pipeline.validate import validate_reconstruction
@@ -41,6 +42,9 @@ def run_reconstruction_pipeline(
     output_dir: Path,
     on_progress: ProgressCallback = None,
     document_mode: str = "auto",
+    tg_profile: str = "auto",
+    apply_tg_rules: bool = True,
+    tg_inputs_manifest: Optional[list[dict]] = None,
 ) -> dict:
     output_dir.mkdir(parents=True, exist_ok=True)
     assets_dir = output_dir / "assets"
@@ -59,6 +63,9 @@ def run_reconstruction_pipeline(
         tesseract_cmd=settings.tesseract_cmd or None,
     )
     cleaned_ir, removed_log = clean_document(raw_ir, mode=resolved_mode)
+    tg_norm_changes: list[dict] = []
+    if resolved_mode == "tg" and apply_tg_rules:
+        cleaned_ir, tg_norm_changes = normalize_tg_ir(cleaned_ir, apply_rules=True)
     stream_result = build_unified_content_stream(cleaned_ir)
     if removed_log:
         stream_result.removed_furniture.extend(removed_log)
@@ -164,6 +171,7 @@ def run_reconstruction_pipeline(
     report["document_mode"] = resolved_mode
     report["template_cloned_from_idml"] = bool(template_spec.raw_idml_path)
     if resolved_mode == "tg":
+        tg_profile_info = detect_tg_profile(template_spec, requested_profile=tg_profile)
         tg_model = parse_tg_curriculum(cleaned_ir)
         tg_val = validate_tg_rules(
             unit_model=tg_model,
@@ -173,6 +181,13 @@ def run_reconstruction_pipeline(
             quality_checks=report.get("quality_checks", {}),
             catalog=catalog,
         )
+        report["tg_profile"] = tg_profile_info
+        report["tg_inputs"] = tg_inputs_manifest or []
+        report["tg_normalizations"] = {
+            "applied": apply_tg_rules,
+            "count": len(tg_norm_changes),
+            "changes": tg_norm_changes[:100],
+        }
         report["tg_unit_summary"] = {
             "sections": len(tg_model.sections),
             "lessons": sum(len(s.lessons) for s in tg_model.sections),

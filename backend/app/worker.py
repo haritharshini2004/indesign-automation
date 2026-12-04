@@ -5,7 +5,13 @@ from app.models import ConversionJob, TemplateRecord
 from app.pipeline.orchestrator import run_reconstruction_pipeline
 
 
-def process_conversion_job(job_id: str, document_mode: str = "auto") -> None:
+def process_conversion_job(
+    job_id: str,
+    document_mode: str = "auto",
+    tg_profile: str = "auto",
+    apply_tg_rules: bool = True,
+    tg_inputs_manifest: list[dict] | None = None,
+) -> None:
     db = SessionLocal()
     try:
         job = db.query(ConversionJob).filter(ConversionJob.id == job_id).first()
@@ -28,6 +34,9 @@ def process_conversion_job(job_id: str, document_mode: str = "auto") -> None:
             output_dir=Path(job.output_dir),
             on_progress=_on_progress,
             document_mode=document_mode,
+            tg_profile=tg_profile,
+            apply_tg_rules=apply_tg_rules,
+            tg_inputs_manifest=tg_inputs_manifest,
         )
 
         # Update template record metadata if linked

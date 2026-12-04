@@ -11,8 +11,16 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.database import Base, SessionLocal, engine, get_db
 from app.models import ConversionJob, TemplateRecord
+from app.pipeline.catalog import load_tg_config, load_validation_tg_config
+from app.pipeline.clean import clean_document
+from app.pipeline.content_matcher import MatchPlan
+from app.pipeline.extract import extract_pdf
 from app.pipeline.indd_preparer import prepare_indesign_document
 from app.pipeline.indd_validator import validate_indesign_output
+from app.pipeline.template_analyzer import analyze_template
+from app.pipeline.tg_automation import merge_tg_inputs
+from app.pipeline.tg_parser import parse_tg_curriculum
+from app.pipeline.tg_validator import validate_tg_rules
 from app.schemas import JobDetail, JobSummary, TemplateSummary
 from app.worker import process_conversion_job
 
@@ -337,3 +345,188 @@ def download_prepared_document(prep_id: str, filename: str):
     if not target.exists():
         raise HTTPException(status_code=404, detail="Prepared document not found.")
     return FileResponse(path=str(target), filename=filename)
+
+
+@app.get("/api/tg/rules")
+def get_tg_global_rules():
+    """Return the global TG-01..TG-30 validation rules and active TG configuration."""
+    return {
+        "rules": load_validation_tg_config().get("validation", {}),
+        "config": load_tg_config(),
+    }
+
+
+@app.post("/api/tg/jobs", response_model=JobSummary)
+def create_tg_job(
+    background_tasks: BackgroundTasks,
+    input_files: list[UploadFile] = File(...),
+    template_file: UploadFile = File(...),
+    tg_profile: str = Form("auto"),
+    apply_tg_rules: bool = Form(True),
+    sort_inputs: bool = Form(True),
+    db: Session = Depends(get_db),
+):
+    if not input_files:
+        raise HTTPException(status_code=400, detail="At least one PDF or DOCX input file is required.")
+
+    tpl_ext = Path(template_file.filename or "").suffix.lower()
+    if tpl_ext not in (".indt", ".indd", ".idml"):
+        raise HTTPException(status_code=400, detail="Template must be .indt, .indd, or .idml.")
+
+    for uf in input_files:
+        ext = Path(uf.filename or "").suffix.lower()
+        if ext not in (".pdf", ".docx"):
+            raise HTTPException(status_code=400, detail=f"Unsupported TG input '{uf.filename}'. Only .pdf and .docx are accepted.")
+
+    job_id = str(uuid.uuid4())
+    job_upload_dir = settings.uploads_dir / job_id
+    job_upload_dir.mkdir(parents=True, exist_ok=True)
+    job_output_dir = settings.jobs_dir / job_id
+    job_output_dir.mkdir(parents=True, exist_ok=True)
+
+    saved_inputs: list[Path] = []
+    for idx, uf in enumerate(input_files):
+        safe_name = Path(uf.filename or f"input_{idx}.pdf").name
+        dest = job_upload_dir / safe_name
+        with dest.open("wb") as f:
+            shutil.copyfileobj(uf.file, f)
+        saved_inputs.append(dest)
+
+    tpl_path = job_upload_dir / (Path(template_file.filename or f"template{tpl_ext}").name)
+    with tpl_path.open("wb") as f:
+        shutil.copyfileobj(template_file.file, f)
+
+    merged_pdf_path, manifest = merge_tg_inputs(
+        saved_inputs,
+        work_dir=job_upload_dir / "_merged",
+        sort_naturally=sort_inputs,
+    )
+
+    display_pdf_name = (
+        saved_inputs[0].name
+        if len(saved_inputs) == 1
+        else f"{len(saved_inputs)} TG files ({saved_inputs[0].name} ...)"
+    )
+
+    tpl_sha = _sha256_file(tpl_path)
+    tpl_rec = db.query(TemplateRecord).filter(TemplateRecord.sha256 == tpl_sha).first()
+    if tpl_rec is None:
+        tpl_rec = TemplateRecord(
+            filename=tpl_path.name,
+            file_format=tpl_ext.lstrip("."),
+            file_path=str(tpl_path),
+            sha256=tpl_sha,
+        )
+        db.add(tpl_rec)
+        db.flush()
+
+    job = ConversionJob(
+        id=job_id,
+        template_id=tpl_rec.id,
+        pdf_filename=display_pdf_name,
+        template_filename=tpl_path.name,
+        pdf_path=str(merged_pdf_path),
+        template_path=str(tpl_path),
+        output_dir=str(job_output_dir),
+        status="queued",
+        current_stage="queued",
+        progress=0,
+    )
+    db.add(job)
+    db.commit()
+    db.refresh(job)
+    _prune_old_jobs(db, keep=10)
+
+    background_tasks.add_task(
+        process_conversion_job,
+        job.id,
+        "tg",
+        tg_profile,
+        apply_tg_rules,
+        manifest,
+    )
+    return job
+
+
+@app.post("/api/tg/validate")
+def validate_tg_documents(
+    input_files: list[UploadFile] = File(...),
+    template_file: UploadFile = File(...),
+    output_file: UploadFile = File(...),
+    output_pdf_file: UploadFile | None = File(None),
+    use_indesign_host: bool = Form(False),
+):
+    if not input_files:
+        raise HTTPException(status_code=400, detail="At least one source PDF or DOCX file is required.")
+    tpl_ext = Path(template_file.filename or "").suffix.lower()
+    out_ext = Path(output_file.filename or "").suffix.lower()
+    if tpl_ext not in (".indd", ".indt", ".idml"):
+        raise HTTPException(status_code=400, detail="Input template must be .indd, .indt, or .idml.")
+    if out_ext not in (".indd", ".idml"):
+        raise HTTPException(status_code=400, detail="Output file must be .indd or .idml.")
+
+    val_id = str(uuid.uuid4())
+    val_dir = settings.uploads_dir / "tg_validation" / val_id
+    val_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        saved_inputs: list[Path] = []
+        for idx, uf in enumerate(input_files):
+            ext = Path(uf.filename or "").suffix.lower()
+            if ext not in (".pdf", ".docx"):
+                raise HTTPException(status_code=400, detail=f"Unsupported source '{uf.filename}'. Only .pdf and .docx are accepted.")
+            dest = val_dir / f"src_{idx}_{Path(uf.filename or f'source_{idx}{ext}').name}"
+            with dest.open("wb") as f:
+                shutil.copyfileobj(uf.file, f)
+            saved_inputs.append(dest)
+
+        merged_pdf, manifest = merge_tg_inputs(saved_inputs, work_dir=val_dir / "_merged", sort_naturally=True)
+
+        tpl_path = val_dir / f"template_{Path(template_file.filename or f'template{tpl_ext}').name}"
+        out_path = val_dir / f"output_{Path(output_file.filename or f'output{out_ext}').name}"
+        with tpl_path.open("wb") as f:
+            shutil.copyfileobj(template_file.file, f)
+        with out_path.open("wb") as f:
+            shutil.copyfileobj(output_file.file, f)
+
+        out_pdf_path: Path | None = None
+        if output_pdf_file is not None and output_pdf_file.filename:
+            out_pdf_path = val_dir / f"exported_{Path(output_pdf_file.filename).name}"
+            with out_pdf_path.open("wb") as f:
+                shutil.copyfileobj(output_pdf_file.file, f)
+
+        base_report = validate_indesign_output(
+            pdf_path=merged_pdf,
+            template_path=tpl_path,
+            output_path=out_path,
+            output_pdf_path=out_pdf_path,
+            use_indesign_host=use_indesign_host,
+        )
+
+        # Also evaluate global TG-01..TG-30 rules
+        raw_ir = extract_pdf(merged_pdf, assets_dir=val_dir / "_assets", tesseract_cmd=settings.tesseract_cmd or None)
+        cleaned_ir, _ = clean_document(raw_ir, mode="tg")
+        tg_model = parse_tg_curriculum(cleaned_ir)
+        tpl_spec = analyze_template(tpl_path) if tpl_ext == ".idml" else analyze_template(out_path) if out_ext == ".idml" else None
+        if tpl_spec is not None:
+            catalog = {s.name: {"kind": "para", "style": s.name} for s in tpl_spec.paragraph_styles}
+            for c in tpl_spec.character_styles:
+                catalog[c.name] = {"kind": "char", "style": c.name}
+            tg_val = validate_tg_rules(
+                unit_model=tg_model,
+                doc_ir=cleaned_ir,
+                template=tpl_spec,
+                match_plan=MatchPlan(),
+                quality_checks={
+                    "page_dimensions_match_template": base_report.get("files", {}).get("template", {}).get("page_width_pt")
+                    == base_report.get("files", {}).get("output", {}).get("page_width_pt"),
+                    "local_overrides_count": 0,
+                    "created_styles_count": 0,
+                    "normal_style_uses_count": 0,
+                },
+                catalog=catalog,
+            )
+            base_report["tg_validation"] = tg_val
+        base_report["tg_inputs"] = manifest
+        return base_report
+    finally:
+        shutil.rmtree(val_dir, ignore_errors=True)

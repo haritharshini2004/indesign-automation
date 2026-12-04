@@ -17,6 +17,7 @@ yarn-debug.log*
 yarn-error.log*
 
 # Runtime Storage & Databases
+storage/
 backend/storage/jobs/
 backend/storage/uploads/
 backend/storage/_tmp_assets/
@@ -31,6 +32,8 @@ backend/storage/*.db
 *.pdf
 *.spec.json
 *.validate.json
+TG/
+TG- output/
 
 # Environment & IDE
 .env
