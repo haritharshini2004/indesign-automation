@@ -81,8 +81,8 @@ def _classify_block_role(
         return "caption"
     if bbox.y0 > page_height * 0.85 and avg_size <= median_body_size * 0.9:
         return "footnote"
-    if LIST_RE.match(stripped):
-        return "list_item"
+    # NOTE: list items are NOT classified here. A leading "1." / "A." / "-" is not evidence of a list;
+    # list_structure.structure_lists() decides from marker glyphs, indents and numbering sequence.
     eq_hits = sum(1 for ch in stripped if ch in EQUATION_CHARS)
     if eq_hits >= 2 and len(stripped) < 120:
         return "equation"

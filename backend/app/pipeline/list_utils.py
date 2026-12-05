@@ -11,7 +11,7 @@ from typing import Any, Optional
 # and numbers/negatives ("-5", "1.5") are never stripped.
 _LEADING_LIST_MARKER_RE = re.compile(
     r"^(?:"
-    r"[•●○▪▫■□‣⁃–—\-\*★☆\u2022\u25cf\u25cb\u25aa\u2013\u2014]"
+    r"[•●○◦∙▪▫■□☐❏❑☑☒✓✔‣⁃–—\-\*★☆\u2022\u25cf\u25cb\u25aa\u2013\u2014\ue000-\uf8ff\x01-\x08\x0b-\x1f\x7f-\x9f]"
     r"|\(\s*(?:\d{1,3}|[ivxlcdmIVXLCDM]{1,6}|[a-zA-Z])\s*\)"
     r"|(?:\d{1,3}|[ivxlcdmIVXLCDM]{1,6}|[a-zA-Z])[.)]"
     r")\s+"
@@ -76,3 +76,25 @@ def is_template_list_style(
         if btype and btype != "NoList":
             return True
     return False
+
+
+def strip_block_marker(text: str, blk: Any) -> str:
+    """
+    Remove the list marker from a block's text before it goes into a template list style (whose
+    paragraph style supplies its own bullet/number).
+
+    When structure analysis confirmed the block as a list item we know *exactly* which marker was
+    prepended, so exactly that one marker is removed - the item body is never touched (a body such as
+    "A. Smith ..." or "2020. The year ..." keeps its leading characters). Otherwise fall back to the
+    generic text-based stripping.
+    """
+    if not text:
+        return ""
+    marker = getattr(blk, "list_marker", None)
+    if getattr(blk, "list_detected", None) and marker:
+        t = text.lstrip()
+        for cand in {marker, "\u2022"} if marker else ():
+            if t.startswith(cand):
+                return t[len(cand):].lstrip(" \t\u00a0")
+        return t
+    return strip_list_markers(text)

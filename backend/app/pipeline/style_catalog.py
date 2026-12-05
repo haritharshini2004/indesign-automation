@@ -93,6 +93,7 @@ def build_style_catalog(template: TemplateSpec) -> dict[str, dict[str, Any]]:
                         "space_before": float(ps.get("SpaceBefore", 0.0)),
                         "space_after": float(ps.get("SpaceAfter", 6.0)),
                         "left_indent": float(ps.get("LeftIndent", 0.0)),
+                        "list_type": ps.get("BulletsAndNumberingListType", "NoList"),
                         "first_indent": float(ps.get("FirstLineIndent", 0.0)),
                         "based_on": based_on,
                         "inferred_role": role,

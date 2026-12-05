@@ -3,6 +3,7 @@ from typing import Any, Optional
 from app.pipeline.catalog import extract_template_samples, load_fonts_config, load_global_config, load_mode_config, load_style_map
 from app.pipeline.content_matcher import ROLE_COMPAT, MatchPlan, ReviewQueueItem, match_content_to_template
 from app.pipeline.ir import DocumentBlock, DocumentIR, TemplateSpec
+from app.pipeline.list_styles import pick_list_style, style_is_list, style_list_family
 
 
 def _score_sample_by_role_and_look(blk: DocumentBlock, sample: dict[str, Any], limits: Optional[dict[str, Any]] = None) -> float:
@@ -120,6 +121,24 @@ def map_blocks_to_catalog(
             if t_name and t_name in table_entries:
                 mb.applied_table_style_name = t_name
                 mb.applied_table_style_id = table_entries[t_name]["self_id"]
+
+        # 1b. Detected list items must land on an existing template LIST style of the right kind/level
+        #     (bullet vs numbered vs checkbox, nesting depth) - never on a body style, never on the wrong family.
+        if blk.role == "list_item" and blk.list_detected:
+            cur_name = mb.applied_paragraph_style_name
+            cur_ent = para_entries.get(cur_name) if cur_name else None
+            want_name = pick_list_style(catalog, blk.list_kind, blk.list_level, forbidden)
+            cur_fam = style_list_family(cur_name, cur_ent) if cur_ent else None
+            want_fam = style_list_family(want_name, para_entries[want_name]) if want_name and want_name in para_entries else None
+            exact_list = mb.match_tier == "exact" and cur_ent is not None and style_is_list(cur_ent) and cur_fam == want_fam
+            if want_name and want_name in para_entries and not exact_list and cur_name != want_name:
+                mb.applied_paragraph_style_name = want_name
+                mb.applied_paragraph_style_id = para_entries[want_name]["self_id"]
+                if mb.match_tier == "NEEDS_STYLE":
+                    mb.match_tier = "scored"
+                    mb.fallback_used = False
+                    mb.fallback_reason = None
+                continue
 
         is_forbidden = mb.applied_paragraph_style_name.lower() in forbidden
         role_key = blk.role

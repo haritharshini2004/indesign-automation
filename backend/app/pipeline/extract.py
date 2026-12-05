@@ -4,6 +4,7 @@ from typing import Optional
 
 import fitz
 
+from app.pipeline.list_structure import restore_marker_prefix, structure_lists
 from app.pipeline.ir import BBox, DocumentBlock, DocumentIR, TextSpan, VectorRectIR
 from app.pipeline.pdf_analyzer import analyze_pdf
 
@@ -246,6 +247,9 @@ def extract_pdf(
 
     for page in doc_ir.pages:
         page.blocks = _merge_inline_math_blocks(page.blocks)
+        # Structure-based list detection BEFORE wrapped-line merging so list items / continuations are
+        # decided from marker glyphs, hanging indents and numbering sequence (not from a text regex).
+        page.blocks = structure_lists(page.blocks)
         page.blocks = _merge_wrapped_paragraph_lines(page.blocks)
         _rebuild_table_cells_by_whole_spans(page.blocks)
         for blk in page.blocks:
@@ -298,6 +302,7 @@ def extract_pdf(
                     rebuilt = "\n".join(rebuilt_lines).strip()
                     if rebuilt:
                         blk.text = rebuilt
+                        restore_marker_prefix(blk)
                 # Keep original math spans untouched for faithful rendering
                 blk.spans = orig_blk_spans
 

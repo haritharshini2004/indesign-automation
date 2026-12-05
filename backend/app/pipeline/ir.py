@@ -97,6 +97,13 @@ class DocumentBlock(BaseModel):
     after_page_break: bool = False
     linked_caption_id: Optional[str] = None
     list_group_id: Optional[str] = None
+    # Structure-based list detection (list_structure.py). list_detected: True = confirmed list item,
+    # False = looked like a list but failed evidence checks, None = not evaluated.
+    list_detected: Optional[bool] = None
+    list_kind: Optional[str] = None      # bullet | dash | number | alpha | roman
+    list_marker: Optional[str] = None
+    list_level: int = 0
+    list_text_indent: Optional[float] = None   # x where item body text starts (hanging indent)
     equation_crop_path: Optional[str] = None
 
 

@@ -33,7 +33,8 @@ from lxml import etree as ET
 from app.pipeline.catalog import load_global_config
 from app.pipeline.content_matcher import ROLE_COMPAT, MatchPlan
 from app.pipeline.ir import DocumentBlock, DocumentIR, TemplateSpec
-from app.pipeline.list_utils import has_list_marker, is_template_list_style, normalize_for_match, strip_list_markers
+from app.pipeline.list_structure import drop_marker_from_spans
+from app.pipeline.list_utils import has_list_marker, is_template_list_style, normalize_for_match, strip_block_marker, strip_list_markers
 from app.pipeline.tg_automation import discover_template_tg_roles
 
 NO_CHAR = "CharacterStyle/$ID/[No character style]"
@@ -313,15 +314,31 @@ def _set_para_text(
     proto_attrs = {"AppliedCharacterStyle": NO_CHAR}
     runs: list[tuple[str, dict]] = []
     if blk is not None and blk.spans and len(blk.spans) > 1 and char_lookup:
-        for sp in blk.spans:
+        spans_for_runs = list(blk.spans)
+        is_item = bool(getattr(blk, "list_detected", None) and getattr(blk, "list_marker", None))
+        if is_item and not text.lstrip().startswith(blk.list_marker):
+            # The template list style supplies its own bullet/number: drop the marker spans instead of
+            # re-emitting the raw glyph from the source spans.
+            spans_for_runs = drop_marker_from_spans(spans_for_runs, blk.list_marker)
+        prev_sp = None
+        for sp in spans_for_runs:
             attrs = dict(proto_attrs)
+            sp_text = sp.text
+            if (
+                is_item and prev_sp is not None and prev_sp.bbox is not None and sp.bbox is not None
+                and sp.bbox.y0 - prev_sp.bbox.y0 > 0.6 * (sp.font_size or 10.0)
+                and not prev_sp.text.endswith((" ", "\t")) and not sp_text.startswith((" ", "\t"))
+                and not re.search(r"[A-Za-z]-$", prev_sp.text)       # "Note-" / "Catcher": keep compound, no gap
+            ):
+                sp_text = " " + sp_text          # wrapped source line: keep the word break
+            prev_sp = sp
             if sp.bold and sp.italic and "bold_italic" in char_lookup:
                 attrs["AppliedCharacterStyle"] = char_lookup["bold_italic"]
             elif sp.bold and "bold" in char_lookup:
                 attrs["AppliedCharacterStyle"] = char_lookup["bold"]
             elif sp.italic and "italic" in char_lookup:
                 attrs["AppliedCharacterStyle"] = char_lookup["italic"]
-            runs.append((sp.text, attrs))
+            runs.append((sp_text, attrs))
     if not runs:
         runs = [(text, proto_attrs)]
 
@@ -588,7 +605,7 @@ def fill_template_idml(
             st_obj = styles_by_id.get(eff_style_id)
             st_name = st_obj.name if st_obj is not None else ""
             if is_template_list_style(st_name, eff_style_id, psr, list_style_ids) and has_list_marker(text_val):
-                text_val = strip_list_markers(text_val)
+                text_val = strip_block_marker(text_val, blk_obj)
             _set_para_text(psr, text_val, blk_obj, char_lookup, ask_say_char_style=ask_say_char, cue_split_re=_cue_split_re)
             return psr
 
@@ -1255,7 +1272,7 @@ def fill_template_idml(
                 and has_list_marker(text)
                 and not has_list_marker(slot.text)
             )
-            place_text = strip_list_markers(text) if ((slot_is_list or exact_without_marker) and has_list_marker(text)) else text
+            place_text = strip_block_marker(text, blk) if ((slot_is_list or exact_without_marker) and has_list_marker(text)) else text
             _set_para_text(slot.el, place_text, blk, char_lookup)
             if (adjust or {}).get("paragraph_indent"):
                 _clamp_indent(slot.el, blk, styles_by_id, float((adjust or {}).get("max_indent_delta_pt", 12.0)))
@@ -1277,7 +1294,7 @@ def fill_template_idml(
         new_sid = new.get("AppliedParagraphStyle", "")
         new_st = styles_by_id.get(new_sid)
         new_is_list = is_template_list_style(new_st.name if new_st is not None else "", new_sid, new, list_style_ids)
-        place_text = strip_list_markers(text) if (new_is_list and has_list_marker(text)) else text
+        place_text = strip_block_marker(text, blk) if (new_is_list and has_list_marker(text)) else text
         _set_para_text(new, place_text, blk, char_lookup)
         if (adjust or {}).get("paragraph_indent"):
             _clamp_indent(new, blk, styles_by_id, float((adjust or {}).get("max_indent_delta_pt", 12.0)))

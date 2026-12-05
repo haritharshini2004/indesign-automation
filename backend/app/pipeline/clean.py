@@ -110,11 +110,15 @@ def clean_document(doc_ir: DocumentIR, mode: str = "se") -> tuple[DocumentIR, li
             # Apply config classification rules first
             matched_rule = False
             for r_role, r_pat, min_sz in compiled_rules:
+                # Lists: when structure analysis already decided (confirmed or rejected) the text regex must not
+                # override it - that regex is exactly what turned prose into bullets and bullets into prose.
+                if r_role == "list_item" and blk.list_detected is not None:
+                    continue
                 if r_pat.match(txt) and blk.measured_size >= min_sz:
                     blk.role = r_role
                     matched_rule = True
                     break
-            if not matched_rule and LABEL_RE.match(txt) and len(txt) < 80:
+            if not matched_rule and blk.list_detected is not True and LABEL_RE.match(txt) and len(txt) < 80:
                 blk.role = "caption"
 
             # Enforce heading_max_words: a heading-style paragraph may contain only heading text
