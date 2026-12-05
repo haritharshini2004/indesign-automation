@@ -731,6 +731,9 @@ def drop_marker_from_spans(spans: list[TextSpan], marker: str) -> list[TextSpan]
     done = False
     for sp in spans:
         if done:
+            if not out and sp.text != sp.text.lstrip(" \t\xa0"):
+                sp = sp.model_copy(deep=True)
+                sp.text = sp.text.lstrip(" \t\xa0")      # gap between marker and body
             out.append(sp)
             continue
         t = sp.text.lstrip(" \t\xa0")
