@@ -1,0 +1,776 @@
+[
+  {
+    "page": 1,
+    "block_id": "blk_1_3",
+    "role": "paragraph",
+    "text_preview": "Calculators should not be used.",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 1,
+    "block_id": "blk_1_6",
+    "role": "paragraph",
+    "text_preview": "1 Here is a number line with some points labeled.",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.7875,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 1,
+    "block_id": "blk_1_20",
+    "role": "paragraph",
+    "text_preview": "1/2 \u200b",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.785,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (8.2pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 2,
+    "block_id": "blk_2_41",
+    "role": "paragraph",
+    "text_preview": "1.25",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.76,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (14.2pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 2,
+    "block_id": "blk_2_43",
+    "role": "paragraph",
+    "text_preview": "2.75 or 11/4 (or equivalent)",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 2,
+    "block_id": "blk_2_45",
+    "role": "paragraph",
+    "text_preview": "2 In the following expression, simplify by combining all like terms:",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.7875,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 2,
+    "block_id": "blk_2_50",
+    "role": "paragraph",
+    "text_preview": "6x + 16.",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 3,
+    "block_id": "blk_3_58",
+    "role": "paragraph",
+    "text_preview": "3 Make a list of all of the factors of the number 20. Explain how you found your",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8163,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (11.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 5,
+    "block_id": "blk_5_74",
+    "role": "paragraph",
+    "text_preview": "Calculators should not be used.",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 5,
+    "block_id": "blk_5_77",
+    "role": "paragraph",
+    "text_preview": "1 Here is a number line with some points labeled.",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.7875,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 5,
+    "block_id": "blk_5_91",
+    "role": "paragraph",
+    "text_preview": "3/4 \u200b",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.785,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (8.2pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 6,
+    "block_id": "blk_6_100",
+    "role": "paragraph",
+    "text_preview": "1.5",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 6,
+    "block_id": "blk_6_106",
+    "role": "paragraph",
+    "text_preview": "2.25 and 9/4 (or equivalent)",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 6,
+    "block_id": "blk_6_115",
+    "role": "paragraph",
+    "text_preview": "2",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.7875,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 7,
+    "block_id": "blk_7_127",
+    "role": "paragraph",
+    "text_preview": "4x + 17.",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 7,
+    "block_id": "blk_7_132",
+    "role": "paragraph",
+    "text_preview": "3 Make a list of all of the factors of the number 12. Explain how you found your",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8163,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (11.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 12,
+    "block_id": "blk_12_167",
+    "role": "paragraph",
+    "text_preview": "Let's use expressions with variables to describe situations.",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 12,
+    "block_id": "blk_12_172",
+    "role": "paragraph",
+    "text_preview": "The purpose of this algebra talk is to elicit strategies and understandings stud",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 12,
+    "block_id": "blk_12_179",
+    "role": "paragraph",
+    "text_preview": "x2 x \u22c5x",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.6602,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (13.4pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 12,
+    "block_id": "blk_12_180",
+    "role": "paragraph",
+    "text_preview": "x2",
+    "assigned_default_style": "Kiddom_text_TB",
+    "best_score": 0.8059,
+    "reason": "Closest template style 'Kiddom_text_TB' differs from PDF text size (12.2pt vs 11.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 12,
+    "block_id": "blk_12_176",
+    "role": "paragraph",
+    "text_preview": "Support for Students with Disabilities",
+    "assigned_default_style": "Kiddom_text_TB",
+    "best_score": 0.7693,
+    "reason": "Closest template style 'Kiddom_text_TB' differs from PDF text size (13.5pt vs 11.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 12,
+    "block_id": "blk_12_181",
+    "role": "paragraph",
+    "text_preview": "Ask students to share their strategies for each problem. Record and display thei",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 13,
+    "block_id": "blk_13_192",
+    "role": "paragraph",
+    "text_preview": "Support for English Language Learners",
+    "assigned_default_style": "Kiddom_text_TB",
+    "best_score": 0.7693,
+    "reason": "Closest template style 'Kiddom_text_TB' differs from PDF text size (13.5pt vs 11.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 13,
+    "block_id": "blk_13_194",
+    "role": "paragraph",
+    "text_preview": "1 If  is 6, what is: x",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.7875,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 15,
+    "block_id": "blk_15_209",
+    "role": "paragraph",
+    "text_preview": "15 minutes",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 15,
+    "block_id": "blk_15_212",
+    "role": "paragraph",
+    "text_preview": "Allow students 10 minutes quiet work time followed by a whole-class discussion.",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 15,
+    "block_id": "blk_15_213",
+    "role": "paragraph",
+    "text_preview": "Support for Students with Disabilities",
+    "assigned_default_style": "Kiddom_text_TB",
+    "best_score": 0.7693,
+    "reason": "Closest template style 'Kiddom_text_TB' differs from PDF text size (13.5pt vs 11.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 15,
+    "block_id": "blk_15_215",
+    "role": "paragraph",
+    "text_preview": "Support for English Language Learners",
+    "assigned_default_style": "Kiddom_text_TB",
+    "best_score": 0.7693,
+    "reason": "Closest template style 'Kiddom_text_TB' differs from PDF text size (13.5pt vs 11.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 16,
+    "block_id": "blk_16_222",
+    "role": "paragraph",
+    "text_preview": "The goal of the discussion is to ensure students see that they can write a mathe",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 16,
+    "block_id": "blk_16_226",
+    "role": "paragraph",
+    "text_preview": "0.5c = 127.50 c 127.5",
+    "assigned_default_style": "Kiddom_text_TB",
+    "best_score": 0.7805,
+    "reason": "Closest template style 'Kiddom_text_TB' differs from PDF text size (13.1pt vs 11.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 16,
+    "block_id": "blk_16_227",
+    "role": "paragraph",
+    "text_preview": "0.5 59 + d = 64 3",
+    "assigned_default_style": "Kiddom_text_TB",
+    "best_score": 0.784,
+    "reason": "Closest template style 'Kiddom_text_TB' differs from PDF text size (13.0pt vs 11.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 16,
+    "block_id": "blk_16_229",
+    "role": "paragraph",
+    "text_preview": "64 3/4 -59",
+    "assigned_default_style": "Kiddom_text_TB",
+    "best_score": 0.7868,
+    "reason": "Closest template style 'Kiddom_text_TB' differs from PDF text size (12.9pt vs 11.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 16,
+    "block_id": "blk_16_231",
+    "role": "paragraph",
+    "text_preview": "1 Lin set up a lemonade stand. She sells the lemonade for $0.50 per cup.",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.7875,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 17,
+    "block_id": "blk_17_249",
+    "role": "paragraph",
+    "text_preview": "255 cups. (The number of cups is twice the the number of dollars.)",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 17,
+    "block_id": "blk_17_251",
+    "role": "paragraph",
+    "text_preview": "2 Elena is 59 inches tall. Some other people are taller than Elena.",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.7875,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 18,
+    "block_id": "blk_18_270",
+    "role": "paragraph",
+    "text_preview": "5 3/4 inches. ( 64 3/4 is 5 3/4 more than 59).",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 20,
+    "block_id": "blk_20_282",
+    "role": "paragraph",
+    "text_preview": "15 minutes",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 20,
+    "block_id": "blk_20_285",
+    "role": "paragraph",
+    "text_preview": "Arrange students in groups of 2. Give students 5-10 minutes of quiet work time a",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 20,
+    "block_id": "blk_20_286",
+    "role": "paragraph",
+    "text_preview": "Support for Students with Disabilities",
+    "assigned_default_style": "Kiddom_text_TB",
+    "best_score": 0.7693,
+    "reason": "Closest template style 'Kiddom_text_TB' differs from PDF text size (13.5pt vs 11.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 20,
+    "block_id": "blk_20_289",
+    "role": "paragraph",
+    "text_preview": "There are multiple quantities in each problem. Students may lose track of what t",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 20,
+    "block_id": "blk_20_292",
+    "role": "paragraph",
+    "text_preview": "We can often express one quantity in terms of another unknown quantity because w",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 21,
+    "block_id": "blk_21_302",
+    "role": "paragraph",
+    "text_preview": "Support for English Language Learners",
+    "assigned_default_style": "Kiddom_text_TB",
+    "best_score": 0.7693,
+    "reason": "Closest template style 'Kiddom_text_TB' differs from PDF text size (13.5pt vs 11.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 21,
+    "block_id": "blk_21_305",
+    "role": "paragraph",
+    "text_preview": "1 Clare is 5 years older than her cousin.",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.7875,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 21,
+    "block_id": "blk_21_316",
+    "role": "paragraph",
+    "text_preview": "x years old?x+5",
+    "assigned_default_style": "Kiddom_text_TB",
+    "best_score": 0.6239,
+    "reason": "Closest template style 'Kiddom_text_TB' differs from PDF text size (14.2pt vs 11.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 21,
+    "block_id": "blk_21_314",
+    "role": "paragraph",
+    "text_preview": "15 years old, 7 years old, x + 5 years old",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 22,
+    "block_id": "blk_22_326",
+    "role": "paragraph",
+    "text_preview": "7 years old, since x +  5  =  12 is true when  is 7. x",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 22,
+    "block_id": "blk_22_329",
+    "role": "paragraph",
+    "text_preview": "2 Diego has 3 times as many comic books as Han.",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.7875,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 22,
+    "block_id": "blk_22_345",
+    "role": "paragraph",
+    "text_preview": "n books?3n",
+    "assigned_default_style": "Kiddom_text_TB",
+    "best_score": 0.6239,
+    "reason": "Closest template style 'Kiddom_text_TB' differs from PDF text size (14.2pt vs 11.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 22,
+    "block_id": "blk_22_346",
+    "role": "paragraph",
+    "text_preview": "18 books, 3 n books",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.76,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (14.2pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 23,
+    "block_id": "blk_23_351",
+    "role": "paragraph",
+    "text_preview": "9 books, since 3 n =  27 is true when n is 9.",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 23,
+    "block_id": "blk_23_354",
+    "role": "paragraph",
+    "text_preview": "3 Two fifths of the vegetables in Priya's garden are tomatoes.",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.7875,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 23,
+    "block_id": "blk_23_371",
+    "role": "paragraph",
+    "text_preview": "x vegetables?",
+    "assigned_default_style": "Kiddom_text_TB",
+    "best_score": 0.6239,
+    "reason": "Closest template style 'Kiddom_text_TB' differs from PDF text size (14.2pt vs 11.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 23,
+    "block_id": "blk_23_361",
+    "role": "paragraph",
+    "text_preview": "8 tomatoes, 2/5 x tomatoes",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 23,
+    "block_id": "blk_23_369",
+    "role": "paragraph",
+    "text_preview": "15 vegetables, since 2/3 x =  6 is true when x is 15.",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 23,
+    "block_id": "blk_23_375",
+    "role": "paragraph",
+    "text_preview": "4 A school paid $31.25 for each calculator.",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.7875,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 24,
+    "block_id": "blk_24_396",
+    "role": "paragraph",
+    "text_preview": "31. 25x",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.76,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (14.2pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 24,
+    "block_id": "blk_24_393",
+    "role": "paragraph",
+    "text_preview": "16 calculators, since 31.25 x = 500 is true when x is 16.",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 24,
+    "block_id": "blk_24_400",
+    "role": "paragraph",
+    "text_preview": "Kiran, Mai, Jada, and Tyler went to their school carnival. They all won chips th",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 25,
+    "block_id": "blk_25_405",
+    "role": "paragraph",
+    "text_preview": "5 Write an expression for the number of chips Tyler won. You should only use one",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.7875,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 25,
+    "block_id": "blk_25_414",
+    "role": "paragraph",
+    "text_preview": "4/3 J",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8434,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (11.5pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 25,
+    "block_id": "blk_25_415",
+    "role": "paragraph",
+    "text_preview": "6 If Jada won 42 chips, how many chips did Tyler, Kiran, and Mai each win?",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.7875,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 25,
+    "block_id": "blk_25_421",
+    "role": "paragraph",
+    "text_preview": "Tyler has 56 chips. Kiran has 28 chips. Mai has 112 chips.",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 27,
+    "block_id": "blk_27_428",
+    "role": "paragraph",
+    "text_preview": "Keep students in the same groups. One partner makes up a story, similar to the s",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 27,
+    "block_id": "blk_27_433",
+    "role": "paragraph",
+    "text_preview": "b\n1/2 b\n1/2 b = 130 b 130",
+    "assigned_default_style": "Kiddom_text_TB",
+    "best_score": 0.7988,
+    "reason": "Closest template style 'Kiddom_text_TB' differs from PDF text size (12.4pt vs 11.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 27,
+    "block_id": "blk_27_434",
+    "role": "paragraph",
+    "text_preview": "1/2",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.7511,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (7.1pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 29,
+    "block_id": "blk_29_440",
+    "role": "paragraph",
+    "text_preview": "5 minutes",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 29,
+    "block_id": "blk_29_442",
+    "role": "paragraph",
+    "text_preview": "A plant measured  inches tall last week and 8 inches tall this week. x",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 29,
+    "block_id": "blk_29_445",
+    "role": "paragraph",
+    "text_preview": "1 Select the expression that represents the number of inches the plant grew this",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.7875,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 29,
+    "block_id": "blk_29_455",
+    "role": "paragraph",
+    "text_preview": "x - 8",
+    "assigned_default_style": "Kiddom_text_TB",
+    "best_score": 0.7489,
+    "reason": "Closest template style 'Kiddom_text_TB' differs from PDF text size (14.2pt vs 11.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 29,
+    "block_id": "blk_29_456",
+    "role": "paragraph",
+    "text_preview": "8 - x",
+    "assigned_default_style": "Kiddom_text_TB",
+    "best_score": 0.7489,
+    "reason": "Closest template style 'Kiddom_text_TB' differs from PDF text size (14.2pt vs 11.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 29,
+    "block_id": "blk_29_452",
+    "role": "paragraph",
+    "text_preview": "Sample explanation: Since the plant grew taller this week, 8 is greater than. x ",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 29,
+    "block_id": "blk_29_460",
+    "role": "paragraph",
+    "text_preview": "2 For the expression not chosen, describe a situation that the expression might ",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.7875,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 30,
+    "block_id": "blk_30_467",
+    "role": "paragraph",
+    "text_preview": "Answers vary. Sample response: Elena has more roses than Lin. Lin has 8 roses an",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 30,
+    "block_id": "blk_30_471",
+    "role": "paragraph",
+    "text_preview": "1. More Chances",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 32,
+    "block_id": "blk_32_480",
+    "role": "paragraph",
+    "text_preview": "Suppose you share a birthday with a neighbor, but she is 3 years older than you.",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 32,
+    "block_id": "blk_32_487",
+    "role": "paragraph",
+    "text_preview": "x a",
+    "assigned_default_style": "Kiddom_text_TB",
+    "best_score": 0.6239,
+    "reason": "Closest template style 'Kiddom_text_TB' differs from PDF text size (14.2pt vs 11.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 34,
+    "block_id": "blk_34_495",
+    "role": "paragraph",
+    "text_preview": "1 Instructions for a craft project say that the length of a piece of red ribbon ",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.7875,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 34,
+    "block_id": "blk_34_511",
+    "role": "paragraph",
+    "text_preview": "x",
+    "assigned_default_style": "Kiddom_text_TB",
+    "best_score": 0.6239,
+    "reason": "Closest template style 'Kiddom_text_TB' differs from PDF text size (14.2pt vs 11.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 34,
+    "block_id": "blk_34_502",
+    "role": "paragraph",
+    "text_preview": "How long is the red ribbon if the length of the blue ribbon is:3 inches ( 10 -7 ",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 35,
+    "block_id": "blk_35_518",
+    "role": "paragraph",
+    "text_preview": "19 inches (12 + 7 = 19)",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.7876,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (13.3pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 35,
+    "block_id": "blk_35_519",
+    "role": "paragraph",
+    "text_preview": "2 Tyler has 3 times as many books as Mai.",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.7875,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 35,
+    "block_id": "blk_35_533",
+    "role": "paragraph",
+    "text_preview": "6 books",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 35,
+    "block_id": "blk_35_540",
+    "role": "paragraph",
+    "text_preview": "3 Luke is selling cookies at a snack stand. He sells the cookies for $0.25 each.",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.7875,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 36,
+    "block_id": "blk_36_548",
+    "role": "paragraph",
+    "text_preview": "57 cookies. The total number of cookies sold can be found by dividing $14.25 /\n$",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 36,
+    "block_id": "blk_36_550",
+    "role": "paragraph",
+    "text_preview": "4 Erica is selling bracelets to raise money for a school fundraiser. She sold 32",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.7875,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  },
+  {
+    "page": 36,
+    "block_id": "blk_36_555",
+    "role": "paragraph",
+    "text_preview": "$48.00 in total. The total amount of money Erica made can be found by\nmultiplyin",
+    "assigned_default_style": "Kiddom_BodyText",
+    "best_score": 0.8275,
+    "reason": "Closest template style 'Kiddom_BodyText' differs from PDF text size (12.0pt vs 10.0pt) by more than 1.0pt; needs review."
+  }
+]
