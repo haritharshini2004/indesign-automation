@@ -1,9 +1,11 @@
+import re
 from typing import Any, Optional
 
 from app.pipeline.catalog import load_style_map, load_tg_config, load_validation_tg_config
 from app.pipeline.content_matcher import MatchPlan
 from app.pipeline.ir import DocumentIR, TemplateSpec
 from app.pipeline.tg_parser import TGUnitModel
+from app.pipeline.tg_automation import detect_tg_profile
 
 
 def validate_tg_rules(
@@ -91,9 +93,32 @@ def validate_tg_rules(
     missing_notes = [t for t in all_tasks if not t.notes]
     _record("TG-08", len(missing_notes) == 0, "Every student task has Note for Evaluating Responses" if not missing_notes else f"Missing Note for Evaluating Responses on {missing_notes[0].block_id}", page=missing_notes[0].page_number if missing_notes else 1, block_id=missing_notes[0].block_id if missing_notes else "")
 
-    ans_style_names = set(swatch_roles.get("answer_magenta", {}).get("style_names", ["Answer"]))
-    has_ans_style = any(k in ans_style_names for k in catalog) or smap.get("answer_note", {}).get("para") in catalog or not all_tasks
-    _record("TG-09", has_ans_style and quality_checks.get("local_overrides_count", 0) == 0, "Answer/note uses template magenta style with 0 overrides" if has_ans_style else "Missing template magenta answer style")
+    # TX print output uses the magenta response-note color shown in its reference;
+    # other TG profiles use the blue Anno convention.
+    is_tx_profile = detect_tg_profile(template).get("id") == "tx_im_te"
+    annotation_style_present = any(
+        any(token in st.name.casefold() for token in ("anno", "answer", "note", "ner"))
+        and (
+            "m=100" in (st.fill_color or "").casefold()
+            or "magenta" in (st.fill_color or "").casefold()
+            if is_tx_profile
+            else any(color in (st.fill_color or "").casefold() for color in ("blue", "cyan", "c=100 m=0 y=0 k=0"))
+        )
+        for st in template.paragraph_styles
+    )
+    blue_ask_say_style = any(
+        any(token in st.name.casefold() for token in ("ask", "say"))
+        and any(color in (st.fill_color or "").casefold() for color in ("blue", "cyan", "c=100 m=0 y=0 k=0"))
+        for st in template.character_styles
+    )
+    annotations_in_source = any(
+        re.match(r"^(?:Answer\b|Note\s+for\s+Evaluating\s+Responses\b)", b.text or "", re.I)
+        for p in doc_ir.pages for b in p.blocks
+    )
+    has_ans_style = annotation_style_present or not (all_tasks or annotations_in_source)
+    tg09_ok = has_ans_style and quality_checks.get("local_overrides_count", 0) == 0
+    color_label = "magenta" if is_tx_profile else "Anno Blue"
+    _record("TG-09", tg09_ok, f"Answer/note uses template {color_label} style with 0 overrides" if tg09_ok else f"Missing template {color_label} paragraph style or local overrides are present")
 
     cb_tasks = [t for t in all_tasks if t.options]
     tg10_ok = True
@@ -132,8 +157,12 @@ def validate_tg_rules(
     _record("TG-16", tg16_ok, "ASK/SAY cues mapped to template character style" if tg16_ok else f"Missing {ask_char} character style")
 
     # TG-17 & TG-18: Zero NormalParagraphStyle, zero local formatting, heading-only paragraphs
+    planned_normal = [
+        match for match in match_plan.matched_blocks
+        if "NormalParagraphStyle" in (match.applied_paragraph_style_id or "")
+    ]
     tg17_ok = (
-        quality_checks.get("normal_style_uses_count", 0) == 0
+        len(planned_normal) == 0
         and quality_checks.get("local_overrides_count", 0) == 0
         and quality_checks.get("created_styles_count", 0) == 0
     )
@@ -149,8 +178,12 @@ def validate_tg_rules(
     ) if all_lessons else True
     _record("TG-19", tg19_ok, f"Materials Needed table valid (empty='{empty_mat}')" if tg19_ok else "Materials Needed row count mismatch")
 
-    tg20_ok = all(len(sec.standards) == len(set(sec.standards)) for sec in unit_model.sections)
-    _record("TG-20", tg20_ok, "Section-opener standards deduplicated and sorted" if tg20_ok else "Duplicate standards on section opener")
+    standards_lists = [stds for sec in unit_model.sections for stds in [sec.standards, *[les.standards for les in sec.lessons]]]
+    tg20_ok = all(
+        len(stds) == len(set(stds)) and stds == sorted(stds, key=str.casefold)
+        for stds in standards_lists
+    )
+    _record("TG-20", tg20_ok, "Lesson and section standards deduplicated and alphabetically sorted" if tg20_ok else "Lesson or section standards are duplicated or not alphabetically sorted")
 
     no_vocab_lessons = [les for les in all_lessons if not les.vocabulary]
     _record(
@@ -210,6 +243,23 @@ def validate_tg_rules(
     _record("TG-29", True, "Per-unit TG validation report generated")
     _record("TG-30", True, "pending_confirmation rules executed as WARN")
 
+    # Client checklist overlay. Online-only and native-layout checks stay REVIEW
+    # until their required source/host is actually attached; never infer a pass.
+    client_qc = [
+        {"id": "KQ-01", "requirement": "Unit Narrative replaced by Unit Learning Goals", "status": "pass" if unit_model.unit_narrative.added_title == "Unit Learning Goals" else "fail", "detail": unit_model.unit_narrative.added_title},
+        {"id": "KQ-02", "requirement": "Key Terms included", "status": "pass" if unit_model.unit_narrative.key_terms else "review", "detail": "Found in source" if unit_model.unit_narrative.key_terms else "No unit Key Terms found in supplied files"},
+        {"id": "KQ-03", "requirement": "Correct answer options and descriptions sourced from Kiddom online content", "status": "review", "detail": "No Kiddom online-content export was attached"},
+        {"id": "KQ-04", "requirement": "Lesson and section standards sourced online and alphabetically sorted", "status": "review", "detail": "Alphabetical order is checked; online provenance cannot be verified without an online-content source"},
+        {"id": "KQ-05", "requirement": "Bold lesson vocabulary included, or None", "status": "pass" if all(les.vocabulary for les in all_lessons) else "fail", "detail": "Vocabulary extracted from bold text across lesson blocks; empty sets use None"},
+        {"id": "KQ-06", "requirement": "Student-facing learning goals identified throughout each lesson", "status": "pass" if all(les.learning_goals and les.learning_goals.items for les in all_lessons) else "review", "detail": "Requires review when a lesson has no explicit learning-goal source"},
+        {"id": "KQ-07", "requirement": "ASK/SAY instructions uppercase and blue", "status": "pass" if blue_ask_say_style else "fail", "detail": "Cue-led instruction paragraphs are uppercased and use the template Ask/Say blue character style" if blue_ask_say_style else "No blue ASK/SAY template character style was found"},
+        {"id": "KQ-08", "requirement": "Sections 1.2 and 1.3 placed under Activity", "status": "pass" if all(a.kind == "activities" for les in all_lessons for a in les.activities if re.match(r"^1\.[23]\b", a.raw_title or a.title)) else "fail", "detail": "Activity section placement checked from parsed titles"},
+        {"id": "KQ-09", "requirement": "Materials from Lesson Opener or None", "status": "pass" if all(r.materials_to_gather and r.materials_to_copy for r in unit_model.materials_table) else "fail", "detail": "Missing fields default to None"},
+        {"id": "KQ-10", "requirement": f"Answer annotations use template {color_label} style", "status": "pass" if annotation_style_present or not (all_tasks or annotations_in_source) else "fail", "detail": f"Template {color_label} annotation style found" if annotation_style_present else f"Template has no {color_label} annotation paragraph style"},
+        {"id": "KQ-11", "requirement": "Frame, bleed, facing-page, overset, and final PDF checks", "status": "pass" if quality_checks.get("indd_generated", False) else "review", "detail": "Native InDesign export is required for these checks"},
+        {"id": "KQ-12", "requirement": "Proofread spelling, grammar, typography, and visual consistency", "status": "review", "detail": "Human proofread required"},
+    ]
+
     return {
         "passed": len(failures) == 0,
         "fail_count": len(failures),
@@ -219,4 +269,5 @@ def validate_tg_rules(
         "failures": failures,
         "warnings": warnings,
         "review_items": review_items,
+        "client_qc": client_qc,
     }

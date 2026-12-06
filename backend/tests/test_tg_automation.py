@@ -122,7 +122,7 @@ def test_merge_tg_inputs_and_normalize(tmp_path: Path):
     assert "1.1: Warm-Up - Algebra" in texts
     assert "Lesson Synthesis (5 min)" in texts
     assert "Student-Facing Task" in texts
-    assert not any("text field" in t for t in texts)
+    assert "Students will have a text field to enter their response." in texts
     assert len(changes) >= 4
 
 
@@ -392,3 +392,295 @@ def test_tg_continuous_flow_magenta_asksay_taskbox_and_asc_standards(tmp_path: P
         assert 'TopEdgeStrokeWeight="1"' in s1_xml
         assert "Student-Facing Task" in s1_xml
         assert "Spreads/Spread_s2.xml" not in zf.namelist()
+
+
+def test_clean_removes_inline_and_standalone_show_answer_buttons():
+    from app.pipeline.clean import clean_document
+    from app.pipeline.ir import TextSpan
+
+    ir = DocumentIR(
+        source_filename="tx_lesson.pdf",
+        page_count=1,
+        pages=[
+            PageIR(
+                page_number=1,
+                width_pt=612,
+                height_pt=792,
+                blocks=[
+                    DocumentBlock(
+                        block_id="b1", page_number=1, reading_order=1, role="paragraph",
+                        bbox=BBox(x0=54, y0=60, x1=300, y1=80),
+                        text="Question 1 Show Answer 4 points",
+                        spans=[
+                            TextSpan(text="Question 1", font_name="Georgia", font_size=11),
+                            TextSpan(text="Show Answer 4 points", font_name="Georgia", font_size=10),
+                        ],
+                    ),
+                    DocumentBlock(
+                        block_id="b2", page_number=1, reading_order=2, role="paragraph",
+                        bbox=BBox(x0=54, y0=100, x1=150, y1=115),
+                        text="Show Answer",
+                    ),
+                    DocumentBlock(
+                        block_id="b3", page_number=1, reading_order=3, role="paragraph",
+                        bbox=BBox(x0=160, y0=100, x1=230, y1=115),
+                        text="4 points",
+                    ),
+                    DocumentBlock(
+                        block_id="b4", page_number=1, reading_order=4, role="paragraph",
+                        bbox=BBox(x0=54, y0=140, x1=350, y1=160),
+                        text="Plot 4 points on the coordinate plane.",
+                    ),
+                ],
+            )
+        ],
+    )
+    cleaned, removed_log = clean_document(ir, mode="tg")
+    texts = [b.text for b in cleaned.pages[0].blocks]
+    assert texts == ["Question 1", "Plot 4 points on the coordinate plane."]
+    assert cleaned.pages[0].blocks[0].spans is not None
+    assert [s.text for s in cleaned.pages[0].blocks[0].spans] == ["Question 1"]
+    reasons = {entry["reason"] for entry in removed_log}
+    assert "answer_button_artifact" in reasons
+    assert "answer_button_inline_removed" in reasons
+
+
+def test_tx_tg_slot_comparison_prefers_tx_next_style_slots_only(tmp_path: Path):
+    from app.pipeline.content_matcher import MatchPlan
+    from app.pipeline.template_analyzer import analyze_template
+    from app.pipeline.template_fill import fill_template_idml
+
+    tpl_path = tmp_path / "tx_slot_cmp.idml"
+    styles_xml = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<idPkg:Styles xmlns:idPkg="http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging" DOMVersion="19.0">
+  <RootParagraphStyleGroup Self="u98">
+    <ParagraphStyle Self="ParagraphStyle/$ID/[No paragraph style]" Name="$ID/[No paragraph style]"/>
+    <ParagraphStyle Self="ParagraphStyle/$ID/NormalParagraphStyle" Name="$ID/NormalParagraphStyle" PointSize="11"/>
+    <ParagraphStyle Self="ParagraphStyle/Kiddom_Header_2nd" Name="Kiddom_Header_2nd" PointSize="12" FontStyle="Bold"/>
+    <ParagraphStyle Self="ParagraphStyle/Kiddom_BodyText after space" Name="Kiddom_BodyText after space" PointSize="10.5"/>
+    <ParagraphStyle Self="ParagraphStyle/Kiddom_BodyText" Name="Kiddom_BodyText" PointSize="10.5"/>
+    <ParagraphStyle Self="ParagraphStyle/Folio_R" Name="Folio_R" PointSize="9"/>
+  </RootParagraphStyleGroup>
+  <RootCharacterStyleGroup Self="u99">
+    <CharacterStyle Self="CharacterStyle/$ID/[No character style]" Name="$ID/[No character style]"/>
+    <CharacterStyle Self="CharacterStyle/Ask/Say" Name="Ask/Say" FontStyle="Bold" PointSize="11"/>
+  </RootCharacterStyleGroup>
+  <RootObjectStyleGroup Self="u9b">
+    <ObjectStyle Self="ObjectStyle/$ID/[None]" Name="$ID/[None]"/>
+    <ObjectStyle Self="ObjectStyle/$ID/[Normal Text Frame]" Name="$ID/[Normal Text Frame]"/>
+  </RootObjectStyleGroup>
+  <RootTableStyleGroup Self="u9a">
+    <TableStyle Self="TableStyle/$ID/[No table style]" Name="$ID/[No table style]"/>
+  </RootTableStyleGroup>
+  <RootCellStyleGroup Self="u9c">
+    <CellStyle Self="CellStyle/$ID/[None]" Name="$ID/[None]"/>
+  </RootCellStyleGroup>
+</idPkg:Styles>"""
+    designmap = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Document xmlns:idPkg="http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging" DOMVersion="19.0" Self="d" StoryList="u100">
+  <idPkg:Styles src="Resources/Styles.xml"/>
+  <idPkg:Preferences src="Resources/Preferences.xml"/>
+  <idPkg:MasterSpread src="MasterSpreads/MasterSpread_ub0.xml"/>
+  <idPkg:Spread src="Spreads/Spread_s1.xml"/>
+  <idPkg:Story src="Stories/Story_u100.xml"/>
+</Document>"""
+    prefs_xml = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<idPkg:Preferences xmlns:idPkg="http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging" DOMVersion="19.0">
+  <DocumentPreference PageWidth="612" PageHeight="792"/>
+  <MarginPreference Top="48" Bottom="48" Left="54" Right="54" ColumnCount="1" ColumnGutter="12"/>
+</idPkg:Preferences>"""
+    master_xml = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<idPkg:MasterSpread xmlns:idPkg="http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging" DOMVersion="19.0">
+  <MasterSpread Self="ub0" Name="A-Master" PageCount="1"><Page Self="ub1" Name="A" GeometricBounds="0 0 792 612"/></MasterSpread>
+</idPkg:MasterSpread>"""
+    spread1 = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<idPkg:Spread xmlns:idPkg="http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging" DOMVersion="19.0">
+  <Spread Self="s1" PageCount="1">
+    <Page Self="p1" Name="1" GeometricBounds="0 0 792 612" ItemTransform="1 0 0 1 0 0"/>
+    <TextFrame Self="tf1" ParentStory="u100" ItemTransform="1 0 0 1 0 0">
+      <Properties><PathGeometry><GeometryPathType PathOpen="false"><PathPointArray>
+        <PathPointType Anchor="54 54"/><PathPointType Anchor="54 738"/><PathPointType Anchor="558 738"/><PathPointType Anchor="558 54"/>
+      </PathPointArray></GeometryPathType></PathGeometry></Properties>
+    </TextFrame>
+  </Spread>
+</idPkg:Spread>"""
+    story1 = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<idPkg:Story xmlns:idPkg="http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging" DOMVersion="19.0">
+  <Story Self="u100">
+    <ParagraphStyleRange AppliedParagraphStyle="ParagraphStyle/Folio_R">
+      <CharacterStyleRange AppliedCharacterStyle="CharacterStyle/$ID/[No character style]"><Content>Sample Folio</Content><Br/></CharacterStyleRange>
+    </ParagraphStyleRange>
+    <ParagraphStyleRange AppliedParagraphStyle="ParagraphStyle/Kiddom_Header_2nd">
+      <CharacterStyleRange AppliedCharacterStyle="CharacterStyle/$ID/[No character style]"><Content>Sample H2</Content><Br/></CharacterStyleRange>
+    </ParagraphStyleRange>
+    <ParagraphStyleRange AppliedParagraphStyle="ParagraphStyle/Kiddom_BodyText after space">
+      <CharacterStyleRange AppliedCharacterStyle="CharacterStyle/$ID/[No character style]"><Content>Sample Body After Space</Content><Br/></CharacterStyleRange>
+    </ParagraphStyleRange>
+  </Story>
+</idPkg:Story>"""
+    with zipfile.ZipFile(tpl_path, "w") as zf:
+        zf.writestr("mimetype", "application/vnd.adobe.indesign-idml-package", compress_type=zipfile.ZIP_STORED)
+        zf.writestr("designmap.xml", designmap)
+        zf.writestr("Resources/Styles.xml", styles_xml)
+        zf.writestr("Resources/Preferences.xml", prefs_xml)
+        zf.writestr("MasterSpreads/MasterSpread_ub0.xml", master_xml)
+        zf.writestr("Spreads/Spread_s1.xml", spread1)
+        zf.writestr("Stories/Story_u100.xml", story1)
+
+    ir = DocumentIR(
+        source_filename="tx_lesson.pdf",
+        page_count=1,
+        pages=[
+            PageIR(
+                page_number=1,
+                width_pt=612,
+                height_pt=792,
+                blocks=[
+                    DocumentBlock(block_id="b1", page_number=1, reading_order=1, role="heading_2", bbox=BBox(x0=54, y0=60, x1=400, y1=80), text="Launch", measured_size=12.0, measured_bold=True),
+                    DocumentBlock(block_id="b2", page_number=1, reading_order=2, role="paragraph", bbox=BBox(x0=54, y0=90, x1=400, y1=110), text="Introduce the problem context.", measured_size=10.5),
+                ],
+            )
+        ],
+    )
+    tpl_spec = analyze_template(tpl_path)
+    out_idml = tmp_path / "out_slot_cmp.idml"
+    out_path, _, fill_rep = fill_template_idml(
+        doc_ir=ir,
+        template=tpl_spec,
+        match_plan=MatchPlan(),
+        stream_blocks=ir.pages[0].blocks,
+        output_idml_path=out_idml,
+        mode="tg",
+    )
+    assert out_path is not None and out_path.exists()
+    with zipfile.ZipFile(out_path) as zf:
+        s1_xml = zf.read("Stories/Story_u100.xml").decode("utf-8")
+        assert 'AppliedParagraphStyle="ParagraphStyle/Kiddom_Header_2nd"' in s1_xml
+        assert "Launch" in s1_xml
+        assert 'AppliedParagraphStyle="ParagraphStyle/Kiddom_BodyText after space"' in s1_xml
+        assert "Introduce the problem context." in s1_xml
+        # Folio_R furniture slot must never be matched to a content block
+        assert 'AppliedParagraphStyle="ParagraphStyle/Folio_R"' not in s1_xml
+        assert all(m.get("style") != "ParagraphStyle/Folio_R" for m in fill_rep.matched)
+
+
+def test_clean_removes_web_ui_answer_slots_and_only_note_body_is_magenta(tmp_path: Path):
+    from app.pipeline.clean import clean_document
+    from app.pipeline.content_matcher import MatchPlan
+    from app.pipeline.template_analyzer import analyze_template
+    from app.pipeline.template_fill import fill_template_idml
+
+    ir = DocumentIR(
+        source_filename="tx_cyr.pdf",
+        page_count=1,
+        pages=[
+            PageIR(
+                page_number=1,
+                width_pt=612,
+                height_pt=792,
+                blocks=[
+                    DocumentBlock(block_id="b1", page_number=1, reading_order=1, role="heading_1", bbox=BBox(x0=54, y0=60, x1=300, y1=80), text="Teacher Instructions"),
+                    DocumentBlock(block_id="b2", page_number=1, reading_order=2, role="paragraph", bbox=BBox(x0=54, y0=85, x1=300, y1=105), text="Calculators should not be used."),
+                    DocumentBlock(block_id="b3", page_number=1, reading_order=3, role="heading_2", bbox=BBox(x0=54, y0=120, x1=300, y1=140), text="Part A"),
+                    DocumentBlock(block_id="b4", page_number=1, reading_order=4, role="paragraph", bbox=BBox(x0=54, y0=145, x1=350, y1=165), text="Write the number at A as a fraction."),
+                    DocumentBlock(block_id="b5", page_number=1, reading_order=5, role="paragraph", bbox=BBox(x0=54, y0=170, x1=300, y1=190), text="Short Answer 4 points"),
+                    DocumentBlock(block_id="b6", page_number=1, reading_order=6, role="paragraph", bbox=BBox(x0=54, y0=195, x1=500, y1=225), text="Students will have a text field to enter their response. If you do not want the question to be auto-scored, leave this section blank."),
+                    DocumentBlock(block_id="b7", page_number=1, reading_order=7, role="paragraph", bbox=BBox(x0=54, y0=230, x1=200, y1=250), text="Answer"),
+                    DocumentBlock(block_id="b8", page_number=1, reading_order=8, role="paragraph", bbox=BBox(x0=54, y0=255, x1=150, y1=275), text="1/2"),
+                    DocumentBlock(block_id="b9", page_number=1, reading_order=9, role="heading_3", bbox=BBox(x0=54, y0=280, x1=300, y1=300), text="Note for Evaluating Responses"),
+                    DocumentBlock(block_id="b10", page_number=1, reading_order=10, role="paragraph", bbox=BBox(x0=54, y0=305, x1=300, y1=325), text="1/2 (or equivalent)"),
+                    DocumentBlock(block_id="b11", page_number=1, reading_order=11, role="heading_2", bbox=BBox(x0=54, y0=340, x1=300, y1=360), text="Part B"),
+                    DocumentBlock(block_id="b12", page_number=1, reading_order=12, role="paragraph", bbox=BBox(x0=54, y0=365, x1=350, y1=385), text="Write the number at B as a decimal."),
+                    DocumentBlock(block_id="b13", page_number=1, reading_order=13, role="paragraph", bbox=BBox(x0=54, y0=390, x1=500, y1=420), text="Short Answer 4 points Students will have a text field to enter their response. If you do not want the question to be auto-scored, leave this section blank."),
+                    DocumentBlock(block_id="b14", page_number=1, reading_order=14, role="paragraph", bbox=BBox(x0=54, y0=425, x1=300, y1=445), text="Pre-Filled Answer 4 points"),
+                ],
+            )
+        ],
+    )
+    cleaned, _ = clean_document(ir, mode="tg")
+    texts = [b.text for b in cleaned.pages[0].blocks]
+    assert "Short Answer 4 points" not in " ".join(texts)
+    assert "Pre-Filled Answer 4 points" not in " ".join(texts)
+    assert "Students will have a text field" not in " ".join(texts)
+    assert "auto-scored" not in " ".join(texts)
+    assert "Answer" not in texts
+    assert "1/2" not in texts
+    assert "1/2 (or equivalent)" in texts
+    assert "Part B" in texts
+    assert "Write the number at B as a decimal." in texts
+
+    # Verify only "1/2 (or equivalent)" gets magenta NER style in continuous flow
+    tpl_path = tmp_path / "tg_roles_tpl.idml"
+    _make_minimal_tg_idml(tpl_path)
+    designmap = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Document xmlns:idPkg="http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging" DOMVersion="19.0" Self="d" StoryList="u100 u200">
+  <idPkg:Graphic src="Resources/Graphic.xml"/>
+  <idPkg:Fonts src="Resources/Fonts.xml"/>
+  <idPkg:Styles src="Resources/Styles.xml"/>
+  <idPkg:Preferences src="Resources/Preferences.xml"/>
+  <idPkg:MasterSpread src="MasterSpreads/MasterSpread_ub0.xml"/>
+  <idPkg:Spread src="Spreads/Spread_s1.xml"/>
+  <idPkg:Spread src="Spreads/Spread_s2.xml"/>
+  <idPkg:Story src="Stories/Story_u100.xml"/>
+  <idPkg:Story src="Stories/Story_u200.xml"/>
+</Document>"""
+    spread1 = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<idPkg:Spread xmlns:idPkg="http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging" DOMVersion="19.0">
+  <Spread Self="s1" PageCount="1">
+    <Page Self="p1" Name="1" GeometricBounds="0 0 792 612" ItemTransform="1 0 0 1 0 0"/>
+    <TextFrame Self="tf1" ParentStory="u100" ItemTransform="1 0 0 1 0 0">
+      <Properties><PathGeometry><GeometryPathType PathOpen="false"><PathPointArray>
+        <PathPointType Anchor="54 54"/><PathPointType Anchor="54 738"/><PathPointType Anchor="558 738"/><PathPointType Anchor="558 54"/>
+      </PathPointArray></GeometryPathType></PathGeometry></Properties>
+    </TextFrame>
+  </Spread>
+</idPkg:Spread>"""
+    spread2 = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<idPkg:Spread xmlns:idPkg="http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging" DOMVersion="19.0">
+  <Spread Self="s2" PageCount="1">
+    <Page Self="p2" Name="2" GeometricBounds="0 0 792 612" ItemTransform="1 0 0 1 0 0"/>
+    <TextFrame Self="tf2" ParentStory="u200" ItemTransform="1 0 0 1 0 0">
+      <Properties><PathGeometry><GeometryPathType PathOpen="false"><PathPointArray>
+        <PathPointType Anchor="54 54"/><PathPointType Anchor="54 738"/><PathPointType Anchor="558 738"/><PathPointType Anchor="558 54"/>
+      </PathPointArray></GeometryPathType></PathGeometry></Properties>
+    </TextFrame>
+  </Spread>
+</idPkg:Spread>"""
+    story1 = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<idPkg:Story xmlns:idPkg="http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging" DOMVersion="19.0">
+  <Story Self="u100">
+    <ParagraphStyleRange AppliedParagraphStyle="ParagraphStyle/Kiddom_BodyText with space">
+      <CharacterStyleRange AppliedCharacterStyle="CharacterStyle/$ID/[No character style]"><Content>Body slot</Content><Br/></CharacterStyleRange>
+    </ParagraphStyleRange>
+  </Story>
+</idPkg:Story>"""
+    story2 = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<idPkg:Story xmlns:idPkg="http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging" DOMVersion="19.0">
+  <Story Self="u200">
+    <ParagraphStyleRange AppliedParagraphStyle="ParagraphStyle/Kiddom_Lesson Title">
+      <CharacterStyleRange AppliedCharacterStyle="CharacterStyle/$ID/[No character style]"><Content>Sample Title</Content><Br/></CharacterStyleRange>
+    </ParagraphStyleRange>
+  </Story>
+</idPkg:Story>"""
+    with zipfile.ZipFile(tpl_path, "a") as zf:
+        zf.writestr("designmap.xml", designmap)
+        zf.writestr("Spreads/Spread_s1.xml", spread1)
+        zf.writestr("Spreads/Spread_s2.xml", spread2)
+        zf.writestr("Stories/Story_u100.xml", story1)
+        zf.writestr("Stories/Story_u200.xml", story2)
+
+    tpl_spec = analyze_template(tpl_path)
+    out_idml = tmp_path / "out_magenta_check.idml"
+    out_path, _, fill_rep = fill_template_idml(
+        doc_ir=cleaned,
+        template=tpl_spec,
+        match_plan=MatchPlan(),
+        stream_blocks=cleaned.pages[0].blocks,
+        output_idml_path=out_idml,
+        mode="tg",
+    )
+    assert out_path is not None and out_path.exists()
+    magenta_blocks = [m["block_id"] for m in fill_rep.matched if "Kiddom_NER_Text" in str(m.get("style", ""))]
+    assert magenta_blocks == ["b10"]
+
+

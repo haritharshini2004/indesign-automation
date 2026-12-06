@@ -8,7 +8,7 @@ sample_match:
   max_size_diff_pt: 1.0
   require_bold_match: true
 look_mismatch_flag_pt: 1.0      # chosen style differs from the PDF text by more than this -> NEEDS_STYLE (review queue)
-strict_template_only: true   # true: never silently clear a NEEDS_STYLE flag with a role-default style
+strict_template_only: false  # curated TG role hints are approved template styles, so they resolve low-confidence samples
 layout_accept_threshold: 0.80
 layout_review_threshold: 0.50
 

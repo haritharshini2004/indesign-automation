@@ -33,15 +33,12 @@ from lxml import etree as ET
 from app.pipeline.catalog import load_global_config
 from app.pipeline.content_matcher import ROLE_COMPAT, MatchPlan
 from app.pipeline.ir import DocumentBlock, DocumentIR, TemplateSpec
-from app.pipeline.list_utils import has_list_marker, is_template_list_style, normalize_for_match, strip_list_markers
-from app.pipeline.tg_automation import discover_template_tg_roles
+from app.pipeline.list_utils import has_explicit_bullet_marker, has_list_marker, is_template_list_style, normalize_for_match, strip_list_markers
+from app.pipeline.tg_automation import detect_tg_profile, discover_template_tg_roles
 
 NO_CHAR = "CharacterStyle/$ID/[No character style]"
 _PAGE_NUM_RE = re.compile(r"^[\s\x18]*$")
 _WORD_RE = re.compile(r"[A-Za-z0-9]+")
-_BULLET_RE = re.compile(r"^([•\-\*\u2022]|\d+[.)]|[a-zA-Z][.)])\s+")
-
-
 # --------------------------------------------------------------------------- geometry
 def _tf(s: Optional[str]) -> tuple[float, float, float, float, float, float]:
     try:
@@ -207,25 +204,25 @@ def _role_compat_score(blk_role: str, slot_role: str, style_name: str = "") -> f
     return 0.1
 
 
-def _clamp_indent(psr, blk: DocumentBlock, styles_by_id: dict, max_delta: float = 12.0) -> None:
-    """Write LeftIndent / FirstLineIndent only when PDF measurement is within max_delta of style default."""
+def _clamp_indent(psr, blk: DocumentBlock, styles_by_id: dict, max_delta: float = 48.0) -> None:
+    """Apply source-relative indentation on top of the existing template style values."""
     style_id = psr.get("AppliedParagraphStyle", "")
     st = styles_by_id.get(style_id)
     if st is None:
         return
-    target_left = getattr(blk, "left_indent_pt", None)
-    target_first = getattr(blk, "first_line_indent_pt", None)
-    if target_left is None and target_first is None:
+    left_delta = float(getattr(blk, "source_indent_delta_pt", 0.0) or 0.0)
+    first_delta = float(getattr(blk, "source_first_line_delta_pt", 0.0) or 0.0)
+    if abs(left_delta) > max_delta:
+        left_delta = 0.0
+    if abs(first_delta) > max_delta:
+        first_delta = 0.0
+    if abs(left_delta) < 0.5 and abs(first_delta) < 0.5:
         return
     props = psr.find("Properties")
     if props is None:
         props = ET.SubElement(psr, "Properties")
 
-    def _set(name: str, target: Optional[float], base: float) -> None:
-        if target is None:
-            return
-        if abs(target - base) > max_delta:
-            return
+    def _set(name: str, target: float) -> None:
         el = props.find(name)
         if el is None:
             el = ET.SubElement(props, name)
@@ -234,8 +231,10 @@ def _clamp_indent(psr, blk: DocumentBlock, styles_by_id: dict, max_delta: float 
 
     base_left = float(getattr(st, "left_indent", 0.0) or 0.0)
     base_first = float(getattr(st, "first_line_indent", 0.0) or 0.0)
-    _set("LeftIndent", target_left, base_left)
-    _set("FirstLineIndent", target_first, base_first)
+    if abs(left_delta) >= 0.5:
+        _set("LeftIndent", base_left + left_delta)
+    if abs(first_delta) >= 0.5:
+        _set("FirstLineIndent", base_first + first_delta)
 
 
 def _para_text(psr) -> str:
@@ -312,7 +311,13 @@ def _set_para_text(
             psr.remove(child)
     proto_attrs = {"AppliedCharacterStyle": NO_CHAR}
     runs: list[tuple[str, dict]] = []
-    if blk is not None and blk.spans and len(blk.spans) > 1 and char_lookup:
+    # Keep explicit line breaks recovered from PDF text/XML. Span reconstruction
+    # is useful for inline styling, but it otherwise collapses those line breaks
+    # into spaces when comparing normalized text.
+    has_source_line_breaks = bool(blk is not None and "\n" in (blk.text or ""))
+    if blk is not None and blk.spans and len(blk.spans) > 1 and char_lookup and not has_source_line_breaks:
+        previous_line: Optional[int] = None
+        previous_text = ""
         for sp in blk.spans:
             attrs = dict(proto_attrs)
             if sp.bold and sp.italic and "bold_italic" in char_lookup:
@@ -321,7 +326,26 @@ def _set_para_text(
                 attrs["AppliedCharacterStyle"] = char_lookup["bold"]
             elif sp.italic and "italic" in char_lookup:
                 attrs["AppliedCharacterStyle"] = char_lookup["italic"]
+            if (
+                previous_line is not None
+                and sp.line_index is not None
+                and sp.line_index != previous_line
+                and previous_text
+                and not previous_text[-1].isspace()
+                and sp.text
+                and not sp.text[0].isspace()
+            ):
+                runs.append((" ", dict(proto_attrs)))
             runs.append((sp.text, attrs))
+            previous_line = sp.line_index
+            previous_text = sp.text
+        normalized_runs = re.sub(r"\s+", " ", "".join(run for run, _ in runs)).strip()
+        normalized_target = re.sub(r"\s+", " ", text or "").strip()
+        # Marker removal, TG normalization, or altered line boundaries can make
+        # the old PDF span stream differ from the chosen paragraph text. In that
+        # case use the canonical text instead of silently restoring stale words.
+        if normalized_runs != normalized_target:
+            runs.clear()
     if not runs:
         runs = [(text, proto_attrs)]
 
@@ -419,6 +443,31 @@ def fill_template_idml(
             for st in tree.getroot().iter("Story"):
                 if st.get("Self"):
                     stories[st.get("Self")] = (n, tree, st)
+    # Master-page text is shared page furniture. Keep these stories out of all
+    # body-story pruning so headers and footers remain attached to the template.
+    master_story_ids: set[str] = set()
+    for n, data in raw.items():
+        if not n.startswith("MasterSpreads/") or not n.endswith(".xml"):
+            continue
+        try:
+            master_root = ET.fromstring(data)
+        except ET.XMLSyntaxError:
+            continue
+        master_story_ids.update(
+            el.get("ParentStory") for el in master_root.iter("TextFrame")
+            if el.get("ParentStory")
+        )
+    furniture_story_ids = set(master_story_ids)
+    template_style_names = {st.self_id: st.name.casefold() for st in template.paragraph_styles}
+    for sid, (_story_path, _story_tree, story_el) in stories.items():
+        if sid in furniture_story_ids:
+            continue
+        for psr in story_el.findall("ParagraphStyleRange"):
+            style_name = template_style_names.get(psr.get("AppliedParagraphStyle", ""), "")
+            if any(token in style_name for token in ("footer", "folio", "page number", "running header", "running head")):
+                furniture_story_ids.add(sid)
+                break
+    master_story_paths = {stories[sid][0] for sid in master_story_ids if sid in stories}
     spreads: dict[str, Any] = {}
     for sp in spread_paths:
         try:
@@ -435,6 +484,7 @@ def fill_template_idml(
     # ---- styles lookup (name/size/bold) from the template spec (closed set, never extended)
     styles_by_id = {s.self_id: s for s in template.paragraph_styles}
     list_style_ids: set[str] = set()
+    list_style_type_by_id: dict[str, str] = {}
     if "Resources/Styles.xml" in raw:
         try:
             s_root = ET.fromstring(raw["Resources/Styles.xml"])
@@ -442,12 +492,14 @@ def fill_template_idml(
                 sid = ps_el.get("Self", "")
                 sname = ps_el.get("Name", "")
                 btype = ps_el.get("BulletsAndNumberingListType", "")
+                list_style_type_by_id[sid] = btype
                 if (btype and btype != "NoList") or is_template_list_style(sname, sid):
                     list_style_ids.add(sid)
         except ET.XMLSyntaxError:
             pass
     plan_style = {m.block_id: m.applied_paragraph_style_id for m in match_plan.matched_blocks}
     plan_obj = {m.block_id: m.applied_object_style_id for m in match_plan.matched_blocks}
+    tx_profile = mode == "tg" and detect_tg_profile(template).get("id") == "tx_im_te"
     char_lookup: dict[str, str] = {}
     for cs in template.character_styles:
         low = cs.name.lower()
@@ -513,6 +565,87 @@ def fill_template_idml(
 
     # ---- order-preserving alignment (template slots <-> PDF blocks)
     blocks = [b for b in stream_blocks]
+    list_group_members: dict[str, list[str]] = {}
+    for block in blocks:
+        if block.role == "list_item":
+            group_id = block.list_group_id or block.block_id
+            list_group_members.setdefault(group_id, []).append(block.block_id)
+    list_group_position = {
+        block_id: (idx, len(member_ids))
+        for member_ids in list_group_members.values()
+        for idx, block_id in enumerate(member_ids)
+    }
+
+    def _group_list_style(block: DocumentBlock, fallback_id: str) -> str:
+        """Use matching first/middle/last list styles from the template when present."""
+        if block.role != "list_item":
+            return fallback_id
+        idx, count = list_group_position.get(block.block_id, (0, 1))
+        if count <= 1:
+            return fallback_id
+        expected_type = "BulletList" if block.list_kind == "bullet" else "NumberedList"
+        desired = "First" if idx == 0 else ("Last" if idx == count - 1 else "Mid")
+        fallback_name = styles_by_id.get(fallback_id).name if fallback_id in styles_by_id else ""
+        suffix_rx = re.compile(r"(?:[_\s-]?(?:BL|NL))?[_\s-]?(First|Mid|Last)$", re.IGNORECASE)
+        fallback_match = suffix_rx.search(fallback_name)
+        prefix = fallback_name[:fallback_match.start()] if fallback_match else ""
+        candidates: list[tuple[int, str]] = []
+        for candidate_id in list_style_ids:
+            candidate_style = styles_by_id.get(candidate_id)
+            if candidate_style is None or list_style_type_by_id.get(candidate_id) != expected_type:
+                continue
+            candidate_name = candidate_style.name
+            name_match = suffix_rx.search(candidate_name)
+            if not name_match or name_match.group(1).lower() != desired.lower():
+                continue
+            candidate_prefix = candidate_name[:name_match.start()]
+            prefix_penalty = 0 if not prefix or candidate_prefix.casefold() == prefix.casefold() else 1
+            candidates.append((prefix_penalty, candidate_id))
+        return min(candidates)[1] if candidates else fallback_id
+
+    for block_idx, block in enumerate(blocks):
+        if block.role == "list_item":
+            fallback_style = plan_style.get(block.block_id, "")
+            selected_style = _group_list_style(block, fallback_style)
+            if tx_profile:
+                count_position = list_group_position.get(block.block_id, (0, 1))
+                list_idx, list_count = count_position
+                # TX style family names encode the actual first/last behavior;
+                # several families (notably NLF/NLL) do not end in First/Last.
+                if list_count > 1 and (block.list_kind or "").lower() in ("bullet", "number", "numbered"):
+                    previous_sid = plan_style.get(blocks[block_idx - 1].block_id, "") if block_idx else ""
+                    previous_name = styles_by_id.get(previous_sid).name if previous_sid in styles_by_id else ""
+                    current_name = styles_by_id.get(fallback_style).name if fallback_style in styles_by_id else ""
+                    note_family = "ner" in (previous_name + " " + current_name).casefold()
+                    is_sublist = "sub_bl" in current_name.casefold() or float(block.source_indent_delta_pt or 0.0) >= 12.0
+                    desired = "first" if list_idx == 0 else ("last" if list_idx == list_count - 1 else "mid")
+                    expected = "BulletList" if block.list_kind == "bullet" else "NumberedList"
+                    family_candidates: list[str] = []
+                    if desired != "mid":
+                        for sid in list_style_ids:
+                            st = styles_by_id.get(sid)
+                            if st is None:
+                                continue
+                            name_low = st.name.casefold()
+                            list_type = list_style_type_by_id.get(sid, "")
+                            if list_type not in (expected, "", "NoList"):
+                                continue
+                            if note_family != ("ner_" in name_low or name_low.startswith("kiddom_ner")):
+                                continue
+                            if block.list_kind == "bullet":
+                                suffix = "blfirst" if desired == "first" else "bllast"
+                                if not name_low.endswith(suffix):
+                                    continue
+                                if is_sublist != ("sub_bl" in name_low):
+                                    continue
+                            else:
+                                suffix = "nlf" if desired == "first" else "nll"
+                                if not name_low.endswith(suffix):
+                                    continue
+                            family_candidates.append(sid)
+                    if family_candidates:
+                        selected_style = sorted(family_candidates, key=lambda sid: styles_by_id[sid].name.casefold())[0]
+            plan_style[block.block_id] = selected_style
 
     # ---- TG continuous-flow path: pour ordered content into the template's primary body story
     #      instead of scattering 1 block per sample spread, while preserving all template styles,
@@ -522,7 +655,13 @@ def fill_template_idml(
             raw.get("Resources/Styles.xml", b""),
             raw.get("Resources/Graphic.xml"),
         )
-        magenta_style = tg_roles.get("magenta_answer_style")
+        # TX print output uses the template's magenta answer style. Other TG
+        # profiles retain the blue Anno convention when their template provides it.
+        magenta_style = (
+            tg_roles.get("magenta_answer_style")
+            if tx_profile
+            else tg_roles.get("answer_annotation_blue_style") or tg_roles.get("magenta_answer_style")
+        )
         ask_say_char = tg_roles.get("ask_say_char_style")
         task_box_table_style = tg_roles.get("task_box_table_style") or "TableStyle/$ID/[Basic Table]"
 
@@ -570,11 +709,17 @@ def fill_template_idml(
         _added_titles = _tg_cfg.get("added_titles", {})
         _task_title_pat = re.escape(str(_added_titles.get("student_facing_task", "Student Facing Task"))).replace(r"\ ", r"[\s-]+")
         _task_box_re = re.compile(rf"^(?:Student[\s-]+Facing\s+(?:Task|Statement)|{_task_title_pat})\b", re.IGNORECASE)
-        _answer_styles_cfg = [str(s) for s in _tg_cfg.get("swatch_roles", {}).get("answer_magenta", {}).get("style_names", ["Note for Evaluating Responses", "Answer"])]
+        _answer_styles_cfg = [str(s) for s in _tg_cfg.get("swatch_roles", {}).get("answer_annotation_blue", {}).get("style_names", ["Note for Evaluating Responses", "Answer"])]
         _cue_words_cfg = [str(w) for w in _tg_cfg.get("swatch_roles", {}).get("ask_say_blue", {}).get("cue_words", ["ASK", "SAY"])]
         _cue_split_re = re.compile(r"(\b(?:" + "|".join(re.escape(w) for w in _cue_words_cfg) + r")\b:?)") if _cue_words_cfg else _ASK_SAY_SPLIT_RE
 
         def _make_psr(style_id: str, text_val: str, blk_obj: Optional[DocumentBlock]) -> Any:
+            if _cue_words_cfg:
+                cue_rx = re.compile(r"\b(" + "|".join(re.escape(w) for w in _cue_words_cfg) + r")\b", re.IGNORECASE)
+                text_val = cue_rx.sub(lambda match: match.group(1).upper(), text_val)
+            is_ask_say_instruction = bool(re.match(r"^\s*(?:ASK|SAY)\b", text_val, re.IGNORECASE))
+            if is_ask_say_instruction:
+                text_val = text_val.upper()
             base = proto_by_style.get(style_id)
             if base is not None:
                 psr = copy.deepcopy(base)
@@ -590,6 +735,13 @@ def fill_template_idml(
             if is_template_list_style(st_name, eff_style_id, psr, list_style_ids) and has_list_marker(text_val):
                 text_val = strip_list_markers(text_val)
             _set_para_text(psr, text_val, blk_obj, char_lookup, ask_say_char_style=ask_say_char, cue_split_re=_cue_split_re)
+            if is_ask_say_instruction and ask_say_char:
+                # Apply the template's blue ASK/SAY character style to the full
+                # instruction paragraph, not only to the cue word.
+                for csr in psr.findall("CharacterStyleRange"):
+                    csr.set("AppliedCharacterStyle", ask_say_char)
+            if blk_obj is not None and adjust.get("paragraph_indent"):
+                _clamp_indent(psr, blk_obj, styles_by_id, float(adjust.get("max_indent_delta_pt", 48.0)))
             return psr
 
         def _make_task_box(task_items: list[tuple[str, str, DocumentBlock]]) -> Any:
@@ -718,7 +870,7 @@ def fill_template_idml(
                     ET.SubElement(ET.SubElement(img, "Properties"), "GraphicBounds", {"Left": "0", "Top": "0", "Right": str(blk.image.pixel_width), "Bottom": str(blk.image.pixel_height)})
                     ET.SubElement(img, "Link", {
                         "Self": ids.new("lnk"),
-                        "LinkResourceURI": abs_link_file.as_uri(),
+                        "LinkResourceURI": f"file:Links/{fname}",
                         "LinkResourceFormat": img_fmt,
                         "StoredState": "Normal",
                     })
@@ -757,21 +909,6 @@ def fill_template_idml(
                 source_map.append({"pdf_page": blk.page_number, "block_id": blk.block_id, "indd_page": 1, "frame_id": primary_sid})
                 continue
 
-            if re.match(r"^Answer\b", text, re.IGNORECASE):
-                _flush_task_box()
-                st_id = plan_style.get(blk.block_id) or next(iter(proto_by_style.keys()), "")
-                # Standalone "Answer" label turns on answer mode for the value line; "Answer 1.25" / "Answer: ..." styles this line magenta.
-                if len(text.split()) > 1 and magenta_style:
-                    st_id = magenta_style
-                    in_answer_note = False
-                else:
-                    in_answer_note = True
-                primary_st.append(_make_psr(st_id, text, blk))
-                placed_texts.append(text)
-                report.matched.append({"block_id": blk.block_id, "role": blk.role, "style": st_id, "story": primary_sid})
-                source_map.append({"pdf_page": blk.page_number, "block_id": blk.block_id, "indd_page": 1, "frame_id": primary_sid})
-                continue
-
             if (
                 re.match(
                     r"^(?:Questions?\b|Part\s+[A-Z0-9]+\b|Warm-?Up\b|Activity\b|Lesson\b|Section\b|Cool-?Down\b|"
@@ -789,6 +926,15 @@ def fill_template_idml(
             st_id = plan_style.get(blk.block_id) or next(iter(proto_by_style.keys()), "")
             if in_answer_note and magenta_style:
                 st_id = magenta_style
+            elif not in_answer_note and magenta_style and st_id == magenta_style:
+                st_id = next(
+                    (
+                        sid for sid in proto_by_style
+                        if sid != magenta_style
+                        and "bodytext" in (styles_by_id[sid].name.lower() if sid in styles_by_id else "")
+                    ),
+                    next((sid for sid in proto_by_style if sid != magenta_style), st_id),
+                )
 
             if task_box_buf:
                 task_box_buf.append((st_id, text, blk))
@@ -804,7 +950,10 @@ def fill_template_idml(
         report.deleted_after_verification = True
 
         # Remove all non-primary stories and their frames
-        removed_story_ids = {sid for sid in stories if sid != primary_sid}
+        removed_story_ids = {
+            sid for sid in stories
+            if sid != primary_sid and sid not in furniture_story_ids
+        }
         for sid in removed_story_ids:
             for sp_path, tf in frames_by_story.get(sid, []):
                 if tf.getparent() is not None:
@@ -851,15 +1000,33 @@ def fill_template_idml(
                     sp_el.set("Self", new_sp_id)
                     for pg_el in sp_el.findall("Page"):
                         pg_el.set("Self", ids.new("pg"))
-                    # Keep only the cloned primary text frame on the continuation spread
-                    cloned_tf = None
-                    for tf_el in list(sp_el.findall("TextFrame")):
-                        if tf_el.get("Self") == last_tf.get("Self") or (cloned_tf is None and tf_el.get("ParentStory") == primary_sid):
-                            cloned_tf = tf_el
-                        else:
+                    # Keep only the exact last frame from the primary chain. The
+                    # previous fallback selected the first frame in that story
+                    # before reaching the exact match, leaving a duplicate frame
+                    # (and its IDs) on every cloned spread.
+                    text_frames = list(sp_el.findall("TextFrame"))
+                    cloned_tf = next(
+                        (tf_el for tf_el in text_frames if tf_el.get("Self") == last_tf.get("Self")),
+                        None,
+                    )
+                    if cloned_tf is None:
+                        cloned_tf = next(
+                            (tf_el for tf_el in text_frames if tf_el.get("ParentStory") == primary_sid),
+                            None,
+                        )
+                    for tf_el in text_frames:
+                        if tf_el is not cloned_tf:
                             sp_el.remove(tf_el)
                     if cloned_tf is None:
                         break
+                    # Continuation pages inherit recurring artwork from the
+                    # assigned master. Remove unassigned spread decorations so
+                    # copied page items cannot duplicate template IDs.
+                    for page_item in list(sp_el):
+                        if page_item is cloned_tf:
+                            continue
+                        if page_item.tag in {"Rectangle", "GraphicLine", "Polygon", "Oval", "TextPath", "Group", "PDF", "EPS", "Image"}:
+                            sp_el.remove(page_item)
                     new_tf_id = ids.new("tf")
                     cloned_tf.set("Self", new_tf_id)
                     cloned_tf.set("ParentStory", primary_sid)
@@ -879,9 +1046,79 @@ def fill_template_idml(
                         dm_root.append(sp_ref)
                     last_sp_path, last_tf = new_sp_path, cloned_tf
 
-        # Prune completely empty spreads
+        # Remove unused template image frames from page spreads after content
+        # alignment. MasterSpread assets (including header/footer artwork) are
+        # outside `spreads` and remain untouched; newly extracted source images
+        # live in the primary story and are not removed here.
+        for sp_path, sp_tree in spreads.items():
+            sp_root = sp_tree.getroot()
+            for rect in list(sp_root.iter("Rectangle")):
+                if rect.find(".//Image") is None or rect.getparent() is None:
+                    continue
+                _x0, y0, _x1, y1 = _spread_bbox(rect)
+                # Page-level furniture can be attached to a document page rather
+                # than a master in some templates. Preserve graphics in the outer
+                # header/footer bands; remove unmatched body images only.
+                outer_furniture = y0 <= 40.0 or y1 >= template.page_height_pt - 40.0
+                if not outer_furniture:
+                    report.template_removed.append({"kind": "template_image", "spread": sp_path, "reason": "unmatched template page image"})
+                    rect.getparent().remove(rect)
+                    dirty_spreads.add(sp_path)
+
+        # TX templates carry footer/header text stories on every sample page.
+        # Those furniture frames must remain on retained pages, but they must
+        # not keep otherwise empty sample spreads in a short output document.
         removed_spreads: set[str] = set()
-        if len(spreads) > 1:
+        if tx_profile:
+            for sp_path, sp_tree in list(spreads.items()):
+                sp_root = sp_tree.getroot()
+                has_body_frame = any(
+                    tf.get("ParentStory", "") == primary_sid
+                    or bool(tf.get("ParentStory", "")) and tf.get("ParentStory", "") not in furniture_story_ids
+                    for tf in sp_root.iter("TextFrame")
+                )
+                has_body_image = any(
+                    rect.find(".//Image") is not None
+                    and not (_spread_bbox(rect)[1] <= 40.0 or _spread_bbox(rect)[3] >= template.page_height_pt - 40.0)
+                    for rect in sp_root.iter("Rectangle")
+                )
+                if not has_body_frame and not has_body_image:
+                    removed_spreads.add(sp_path)
+                    report.warnings.append(f"Removed empty TX template spread {sp_path}; page-furniture stories alone do not retain blank pages.")
+
+            # The first body frame in this template sits on the right page of a
+            # facing spread. Make that page the document's first recto page;
+            # remove the preceding empty verso and its page-level overrides.
+            if chain:
+                first_sp_path, first_tf = chain[0]
+                first_root = spreads[first_sp_path].getroot()
+                pages_in_spread = first_root.findall("Page")
+                frame_id = first_tf.get("Self", "")
+                first_page_idx = next((
+                    idx for idx, pg in enumerate(pages_in_spread)
+                    if frame_id in (pg.get("OverrideList", "").split())
+                ), None)
+                if first_page_idx is not None and first_page_idx > 0:
+                    for pg in pages_in_spread[:first_page_idx]:
+                        override_ids = {x for x in pg.get("OverrideList", "").split() if x and x != "n"}
+                        for item in list(first_root):
+                            if item.get("Self") in override_ids:
+                                first_root.remove(item)
+                        first_root.remove(pg)
+                    dirty_spreads.add(first_sp_path)
+
+            # Re-label retained pages so the template's old sample page numbers
+            # do not leak into a new TX document (16, 17, ...).
+            ordered_paths = [p for p in spread_paths if p in spreads and p not in removed_spreads]
+            ordered_paths.extend(p for p in spreads if p not in ordered_paths and p not in removed_spreads)
+            page_number = 1
+            for sp_path in ordered_paths:
+                sp_root = spreads[sp_path].getroot()
+                for pg in sp_root.findall("Page"):
+                    pg.set("Name", str(page_number))
+                    page_number += 1
+                    dirty_spreads.add(sp_path)
+        elif len(spreads) > 1:
             for sp_path, sp_tree in list(spreads.items()):
                 sp_root = sp_tree.getroot()
                 has_tf = any(True for _ in sp_root.iter("TextFrame"))
@@ -893,13 +1130,20 @@ def fill_template_idml(
         new_bytes: dict[str, bytes] = {primary_path: _ser(primary_tree)}
         for sp_path in dirty_spreads - removed_spreads:
             new_bytes[sp_path] = _ser(spreads[sp_path])
-        removed_paths = {stories[s][0] for s in removed_story_ids} | removed_spreads
+        removed_paths = ({stories[s][0] for s in removed_story_ids} - master_story_paths) | removed_spreads
         if designmap is not None:
             root = designmap.getroot()
             for el in list(root):
                 if (el.tag.endswith("}Story") or el.tag.endswith("}Spread")) and el.get("src") in removed_paths:
                     root.remove(el)
-            root.set("StoryList", primary_sid)
+            # Retain every master story in StoryList while dropping only removed
+            # body stories. Setting this to `primary_sid` alone disconnects the
+            # footer/running-header stories from the copied master spreads.
+            story_list = root.get("StoryList", "").split()
+            kept_story_list = [sid for sid in story_list if sid not in removed_story_ids]
+            if primary_sid not in kept_story_list:
+                kept_story_list.append(primary_sid)
+            root.set("StoryList", " ".join(kept_story_list))
             new_bytes["designmap.xml"] = _ser(designmap)
 
         with zipfile.ZipFile(output_idml_path, "w") as zout:
@@ -921,6 +1165,86 @@ def fill_template_idml(
         )
         return output_idml_path, source_map, report
 
+    _TX_FURNITURE_PREFIXES = ("folio_", "footer_", "x_notes", "•gb_call_out_style_base", "gb_call_out_style_base")
+    _prev_block_by_id: dict[str, DocumentBlock] = {}
+    for _bi in range(1, len(blocks)):
+        _prev_block_by_id[blocks[_bi].block_id] = blocks[_bi - 1]
+
+    def _is_tx_furniture_style(style_name: str) -> bool:
+        low = style_name.strip().casefold()
+        return any(low == p or low.startswith(p) for p in _TX_FURNITURE_PREFIXES)
+
+    def _tx_expected_slot_styles(blk: DocumentBlock) -> tuple[list[str], set[str]]:
+        """Return (preferred_styles, compatible_styles) for TX TG slot comparison only."""
+        text = (blk.text or "").strip()
+        prev_blk = _prev_block_by_id.get(blk.block_id)
+        prev_sid = plan_style.get(prev_blk.block_id, "") if prev_blk is not None else ""
+        prev_st = styles_by_id.get(prev_sid)
+        prev_name = (prev_st.name if prev_st is not None else "").strip()
+        prev_low = prev_name.casefold()
+        is_ner_prev = "ner_" in prev_low or prev_low.startswith("kiddom_ner")
+
+        if re.match(r"^(?:\d+\s*)?(?:min|mins|minutes)\b", text, re.IGNORECASE):
+            pref = ["Kiddom_Minutes"]
+            return pref, {s.casefold() for s in pref}
+        if blk.role == "title":
+            pref = ["Kiddom_Lesson Title"]
+            return pref, {s.casefold() for s in pref}
+        if re.match(r"^Activity\b", text, re.IGNORECASE):
+            pref = ["Kiddom_Activity Title"]
+            return pref, {s.casefold() for s in pref}
+        if blk.role == "heading_1":
+            pref = ["Kiddom_Header_2nd", "Kiddom_Header"] if "kiddom_minutes" in prev_low else ["Kiddom_Header"]
+            return pref, {"kiddom_header", "kiddom_header_2nd"}
+        if blk.role == "heading_2":
+            pref = ["Kiddom_Header", "Kiddom_Header_2nd"] if "kiddom_nlf" in prev_low else ["Kiddom_Header_2nd"]
+            return pref, {"kiddom_header_2nd", "kiddom_header"}
+        if blk.role == "heading_3":
+            if re.search(r"student|learning goal", text, re.IGNORECASE):
+                return ["Student_Head"], {"student_head"}
+            return ["Kiddom_Header_2nd", "Kiddom_Lets"], {"kiddom_header_2nd", "kiddom_lets", "student_head"}
+        if blk.role == "list_item":
+            list_idx, list_count = list_group_position.get(blk.block_id, (0, 1))
+            if (blk.list_kind or "").lower() == "bullet":
+                is_sub = float(blk.source_indent_delta_pt or 0.0) >= 12.0
+                if is_sub:
+                    pref = ["Kiddom_Sub_BLFirst"] if list_idx == 0 else (["Kiddom_Sub_BLLast"] if list_idx == list_count - 1 else ["Kiddom_Sub_BLFirst", "Kiddom_Sub_BLLast"])
+                    return pref, {"kiddom_sub_blfirst", "kiddom_sub_bllast"}
+                if is_ner_prev:
+                    pref = ["Kiddom_NER_BLFirst"] if list_idx == 0 else (["Kiddom_NER_BLLast"] if list_idx == list_count - 1 else ["Kiddom_NER_BLFirst", "Kiddom_NER_BLLast"])
+                    return pref, {"kiddom_ner_blfirst", "kiddom_ner_bllast", "kiddom_ner_bl"}
+                pref = ["Kiddom_BLFirst"] if list_idx == 0 else (["Kiddom_BLLast"] if list_idx == list_count - 1 else ["Kiddom_BLFirst", "Kiddom_BLLast"])
+                return pref, {"kiddom_blfirst", "kiddom_bllast", "kiddom_blanno"}
+            # numbered list
+            if is_ner_prev or prev_low == "kiddom_header":
+                pref = ["Kiddom_NER_NLL", "Kiddom_NLF", "Kiddom_NLL"]
+                return pref, {"kiddom_ner_nll", "kiddom_nlf", "kiddom_nll", "kiddom_ner_unll", "kiddom_un_nl"}
+            if "kiddom_lesson title" in prev_low:
+                pref = ["Kiddom_NLF", "Kiddom_NLL"]
+                return pref, {"kiddom_nlf", "kiddom_nll"}
+            pref = ["Kiddom_NLF"] if list_idx == 0 else (["Kiddom_NLL"] if list_idx == list_count - 1 else ["Kiddom_NLF", "Kiddom_NLL", "Kiddom_UN_NL"])
+            return pref, {"kiddom_nlf", "kiddom_nll", "kiddom_un_nl", "kiddom_ner_nll"}
+
+        # paragraph / note / annotation / student-facing text
+        is_note_text = bool(re.match(r"^Note\s+for\s+Evaluating\s+Responses\b", text, re.IGNORECASE))
+        if is_note_text:
+            pref = ["Kiddom_NER_Text", "Kiddom_NER_Text copy", "Kiddom_NER_UNLL"]
+            return pref, {"kiddom_ner_text", "kiddom_ner_text copy", "kiddom_ner_unll", "kiddom_txtanno"}
+        if "kiddom_header_2nd" in prev_low:
+            pref = ["Kiddom_BodyText after space", "Kiddom_BodyText", "Kiddom_BodyText with space", "Kiddom_Text indent"]
+            return pref, {s.casefold() for s in pref}
+        if prev_low == "kiddom_header":
+            pref = ["Kiddom_BodyText with space", "Kiddom_BodyText after space", "Kiddom_BodyText", "Kiddom_TxtAnno"]
+            return pref, {s.casefold() for s in pref}
+        if "sub_bllast" in prev_low:
+            pref = ["Kiddom_SFT", "Kiddom_BodyText"]
+            return pref, {"kiddom_sft", "kiddom_bodytext"}
+        if any(tok in prev_low for tok in ("blfirst", "bllast", "nlf", "nll", "sub_bl")):
+            pref = ["Kiddom_BodyText", "Kiddom_BodyText with space", "Kiddom_BodyText after space"]
+            return pref, {s.casefold() for s in pref}
+        pref = ["Kiddom_BodyText", "Kiddom_BodyText after space", "Kiddom_BodyText with space", "Kiddom_Text indent", "Kiddom_TxtAnno", "Kiddom_SFT"]
+        return pref, {s.casefold() for s in pref}
+
     def score(slot: Slot, blk: DocumentBlock) -> Optional[float]:
         """
         4-signal slot score:
@@ -937,6 +1261,9 @@ def fill_template_idml(
         st = styles_by_id.get(slot.style_id)
         style_name = (st.name if st is not None else "") or ""
         planned = plan_style.get(blk.block_id, "")
+
+        if tx_profile and _is_tx_furniture_style(style_name):
+            return None
 
         # --- hard look gates ---
         max_size_diff = 2.0
@@ -994,8 +1321,27 @@ def fill_template_idml(
             if norm_slot and norm_blk and norm_slot[:12] == norm_blk[:12]:
                 text_s = min(1.0, text_s + 0.25)
 
-        total = 0.35 * role_s + 0.25 * look_s + 0.20 * plan_s + 0.20 * text_s
-        return round(total, 4) if total >= min_score else None
+        tx_bonus = 0.0
+        if tx_profile and style_name:
+            tx_pref, tx_compat = _tx_expected_slot_styles(blk)
+            sname_low = style_name.strip().casefold()
+            pref_low = [p.casefold() for p in tx_pref]
+            if sname_low in pref_low:
+                role_s = max(role_s, 0.95)
+                tx_bonus = 0.20 if pref_low.index(sname_low) == 0 else 0.12
+            elif sname_low in tx_compat or (
+                "kiddom_sft" in tx_compat and sname_low.startswith("kiddom_sft")
+            ) or (
+                "kiddom_ner_bl" in tx_compat and sname_low.startswith("kiddom_ner_bl")
+            ):
+                role_s = max(role_s, 0.85)
+                tx_bonus = 0.08
+            elif sname_low.startswith("kiddom_") or sname_low == "student_head":
+                # Incompatible TX style family: penalize so slot comparison picks the right TX slot.
+                tx_bonus = -0.35
+
+        total = 0.35 * role_s + 0.25 * look_s + 0.20 * plan_s + 0.20 * text_s + tx_bonus
+        return round(min(1.0, total), 4) if total >= min_score else None
 
     n, m = len(slots), len(blocks)
     NEG = -1e9
@@ -1296,8 +1642,12 @@ def fill_template_idml(
     matched_slot_idx = set(pairs.values())
     staged: list[Slot] = []
     for idx, s in enumerate(slots):
-        if idx in matched_slot_idx or s.kind == "image":
-            continue                                    # template graphics are design - never removed
+        if idx in matched_slot_idx:
+            continue
+        if s.kind == "image":
+            _x0, y0, _x1, y1 = _spread_bbox(s.el)
+            if y0 <= 40.0 or y1 >= template.page_height_pt - 40.0:
+                continue                                # keep page-level header/footer artwork
         s.staged = True
         staged.append(s)
     for s in staged:
@@ -1351,6 +1701,9 @@ def fill_template_idml(
                     host = host.getparent()
                 if host is not None and host.getparent() is not None:
                     host.getparent().remove(host)
+            elif s.kind == "image" and s.el.getparent() is not None:
+                s.el.getparent().remove(s.el)
+                dirty_spreads.add(s.spread_path)
             report.template_removed.append({"kind": s.kind, "story": s.story_id, "style": s.style_id, "text": s.text[:60]})
         report.deleted_after_verification = True
         for sid in list(touched_stories) + list({s.story_id for s in staged}):
@@ -1423,7 +1776,7 @@ def fill_template_idml(
         new_bytes[path] = _ser(tree)
     for sp_path in dirty_spreads - removed_spreads:
         new_bytes[sp_path] = _ser(spreads[sp_path])
-    removed_paths = {stories[s][0] for s in removed_story_ids} | removed_spreads
+    removed_paths = ({stories[s][0] for s in removed_story_ids} - master_story_paths) | removed_spreads
     if (removed_story_ids or removed_spreads) and designmap is not None:
         root = designmap.getroot()
         for el in list(root):
@@ -1527,7 +1880,32 @@ def _fill_table(table_el, tbl_ir, ids: _Ids) -> None:
         if psrs:
             for extra in psrs[1:]:
                 el.remove(extra)
-            _set_para_text(psrs[0], cell.text or "", None, {})
+            psr = psrs[0]
+            _set_para_text(psr, cell.text or "", None, {})
+            # Cell prototypes can carry BLFirst/BLLast styles from an unrelated
+            # template example. A bullet is kept only when the PDF supplied a
+            # drawn marker for this cell; literal bullet glyphs remain literal text.
+            if not cell.is_list_item and not has_explicit_bullet_marker(cell.text or ""):
+                style_id = psr.get("AppliedParagraphStyle", "")
+                replacements = (
+                    ("_NER_Sub_BLFirst", "_NER_Sub"),
+                    ("_NER_Sub_BLLast", "_NER_Sub"),
+                    ("_Sub_BLFirst", "_Sub"),
+                    ("_Sub_BLLast", "_Sub"),
+                    ("_NER_BLFirst", "_NER"),
+                    ("_NER_BLLast", "_NER"),
+                    ("_BLFirst", "_BodyText"),
+                    ("_BLLast", "_BodyText"),
+                )
+                for suffix, plain_suffix in replacements:
+                    if style_id.endswith(suffix):
+                        psr.set("AppliedParagraphStyle", style_id[: -len(suffix)] + plain_suffix)
+                        break
+                else:
+                    # IDML paragraph style ranges also support a local list-type
+                    # override; this covers custom bullet styles without a plain sibling.
+                    if psr.get("BulletsAndNumberingListType") not in (None, "", "NoList"):
+                        psr.set("BulletsAndNumberingListType", "NoList")
         new_children.append(el)
     for k, ch in enumerate(new_children):
         table_el.insert(at + k, ch)

@@ -10,9 +10,6 @@ from app.pipeline.ir import DocumentBlock, DocumentIR, TableCellIR, TableIR
 HYPHEN_BREAK_RE = re.compile(r"([A-Za-z]{2,})-\s*$")
 FIGURE_NUM_RE = re.compile(r"\b(?:Figure|Fig\.?|Table|Chart|Exhibit)\s+(\d+(?:\.\d+)?)", re.IGNORECASE)
 CROSS_REF_RE = re.compile(r"\b(?:see\s+page\s+\d+|as\s+in\s+Section\s+\d+(?:\.\d+)?|Section\s+\d+(?:\.\d+)?)", re.IGNORECASE)
-LIST_NUM_RE = re.compile(r"^(\d+)[.)]\s+")
-
-
 class ContentStreamResult(BaseModel):
     blocks: list[DocumentBlock] = Field(default_factory=list)
     removed_furniture: list[dict[str, Any]] = Field(default_factory=list)
@@ -156,6 +153,7 @@ def build_unified_content_stream(doc_ir: DocumentIR) -> ContentStreamResult:
                                 is_header=False,
                                 bbox=c.bbox,
                                 spans=c.spans,
+                                is_list_item=c.is_list_item,
                             )
                         )
                     prev.table = TableIR(

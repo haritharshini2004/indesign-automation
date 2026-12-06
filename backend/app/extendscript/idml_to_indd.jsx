@@ -36,7 +36,10 @@ var __scriptArgs = arguments;
         }
         doc.save(outIndd);
         doc.exportFile(ExportFormat.PDF_TYPE, outPdf);
-        try { doc.exportFile(ExportFormat.INDESIGN_MARKUP, idmlPath); } catch (_) {}
+        // Keep the generated IDML package untouched for structural QA and as a
+        // fallback only if native INDD generation fails. InDesign normalizes
+        // resources and master spreads when exporting IDML, which is not the
+        // package that was actually supplied to the application.
         doc.close(SaveOptions.NO);
     } catch (e) {
         var ef = File(outIndd.fsName + ".error.txt");

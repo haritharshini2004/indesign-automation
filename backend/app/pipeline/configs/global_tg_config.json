@@ -2,10 +2,10 @@
   "_comment": "Generic Teacher Guide (TG) configuration. All book/unit/publisher specifics live here.",
   "page_sequence": [
     "title_page",
-    "unit_narrative",
-    "materials_needed",
     "check_your_readiness_a",
     "check_your_readiness_b",
+    "unit_narrative",
+    "materials_needed",
     "section_opener",
     "lesson_opener",
     "warm_up",
@@ -52,6 +52,10 @@
     ]
   },
   "swatch_roles": {
+    "answer_annotation_blue": {
+      "style_names": ["Anno Blue", "Anno", "Note for Evaluating Responses", "Answer"],
+      "swatch_names": ["Blue", "Cyan", "C=100 M=0 Y=0 K=0"]
+    },
     "answer_magenta": {
       "style_names": ["Answer", "Note for Evaluating Responses", "TG_Answer_Magenta"],
       "swatch_names": ["Magenta", "Answer_Magenta", "C=0 M=100 Y=0 K=0"]
@@ -63,7 +67,7 @@
     }
   },
   "standards": {
-    "sort_mode": "alphanumeric",
+    "sort_mode": "alphabetical",
     "regex": "\\b\\d+\\.[A-Z]{1,4}\\.[A-Z0-9]+(?:\\.[a-z0-9]+)?\\b"
   },
   "vocabulary": {

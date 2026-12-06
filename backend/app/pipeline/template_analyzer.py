@@ -34,6 +34,24 @@ def _safe_float(val: Optional[str], default: float) -> float:
 
 def _infer_style_role(name: str, point_size: float) -> Optional[str]:
     low = name.lower()
+    # Kiddom TX Teacher Edition roles are template-specific and intentionally
+    # recognized by their exact family names.
+    if low == "kiddom_lesson title".lower():
+        return "title"
+    if low == "kiddom_activity title".lower():
+        return "heading_2"
+    if low == "kiddom_header":
+        return "heading_1"
+    if low == "kiddom_header_2nd":
+        return "heading_2"
+    if low == "kiddom_minutes":
+        return "caption"
+    if low == "student_head":
+        return "heading_3"
+    if low.startswith("kiddom_") and any(token in low for token in ("_bl", "_nl", "_ul")):
+        return "list_item"
+    if low.startswith("kiddom_") and any(token in low for token in ("bodytext", "text indent", "ner_text", "txtanno")):
+        return "paragraph"
     if "title" in low and "sub" not in low:
         return "title"
     if any(k in low for k in ("heading 1", "h1", "chapter", "section head")):
@@ -184,6 +202,8 @@ def _analyze_idml(template_path: Path) -> TemplateSpec:
                             leading=leading,
                             space_before=_safe_float(elem.attrib.get("SpaceBefore"), 0.0),
                             space_after=_safe_float(elem.attrib.get("SpaceAfter"), 6.0),
+                            left_indent=_safe_float(elem.attrib.get("LeftIndent"), 0.0),
+                            first_line_indent=_safe_float(elem.attrib.get("FirstLineIndent"), 0.0),
                             justification=elem.attrib.get("Justification", "LeftAlign"),
                             fill_color=elem.attrib.get("FillColor", "Color/Black"),
                             based_on=based_on,

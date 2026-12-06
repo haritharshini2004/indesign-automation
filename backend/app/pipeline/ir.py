@@ -34,6 +34,7 @@ class BBox(BaseModel):
 
 class TextSpan(BaseModel):
     text: str
+    line_index: Optional[int] = None
     font_name: str = "Helvetica"
     font_size: float = 11.0
     bold: bool = False
@@ -57,6 +58,7 @@ class TableCellIR(BaseModel):
     col: int
     text: str
     is_header: bool = False
+    is_list_item: bool = False
     bbox: Optional[BBox] = None
     spans: list[TextSpan] = Field(default_factory=list)
 
@@ -94,9 +96,12 @@ class DocumentBlock(BaseModel):
     measured_bold: bool = False
     measured_italic: bool = False
     measured_indent: float = 0.0
+    source_indent_delta_pt: float = 0.0
+    source_first_line_delta_pt: float = 0.0
     after_page_break: bool = False
     linked_caption_id: Optional[str] = None
     list_group_id: Optional[str] = None
+    list_kind: Optional[str] = None
     equation_crop_path: Optional[str] = None
 
 
@@ -129,6 +134,8 @@ class ParagraphStyleSpec(BaseModel):
     leading: Optional[float] = None
     space_before: float = 0.0
     space_after: float = 6.0
+    left_indent: float = 0.0
+    first_line_indent: float = 0.0
     justification: str = "LeftAlign"
     fill_color: str = "Color/Black"
     based_on: Optional[str] = None

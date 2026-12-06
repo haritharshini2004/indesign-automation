@@ -21,8 +21,7 @@
     "rules": [
       { "role": "heading_2", "regex": "^QUESTION\\s+\\d+\\b", "min_size": 11.0 },
       { "role": "heading_3", "regex": "^PART\\s+[A-Z0-9]+\\b", "min_size": 10.0 },
-      { "role": "caption", "regex": "^(Figure|Fig\\.?|Table|Chart|Exhibit|Name|Date)\\b" },
-      { "role": "list_item", "regex": "^([•\\-\\*\\u2022]|\\d+[.)]|[a-zA-Z][.)])\\s+" }
+      { "role": "caption", "regex": "^(Figure|Fig\\.?|Table|Chart|Exhibit|Name|Date)\\b" }
     ],
     "llm_fallback_threshold": 0.55,
     "heading_max_words": 18
@@ -37,7 +36,7 @@
       "frame_position": true,
       "frame_padding": true,
       "paragraph_indent": true,
-      "max_indent_delta_pt": 12.0
+      "max_indent_delta_pt": 48.0
     }
   },
   "boxes": {

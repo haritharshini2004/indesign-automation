@@ -62,6 +62,7 @@ interface TGJobDetail extends JobSummary {
       warn_count: number;
       review_count: number;
       rules: TGRuleResult[];
+      client_qc?: { id: string; requirement: string; status: string; detail: string }[];
     };
     quality_checks?: {
       text_word_recall: number;
@@ -436,6 +437,28 @@ export default function TgAutomationPage() {
                               </td>
                               <td>{r.page}</td>
                               <td>{r.message}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+                {tgVal?.client_qc && (
+                  <div style={{ marginTop: 18 }}>
+                    <h3 style={{ margin: "0 0 10px" }}>Kiddom Content and Design QC</h3>
+                    <div className="table-wrap" style={{ maxHeight: 360, overflowY: "auto" }}>
+                      <table>
+                        <thead>
+                          <tr><th>Check</th><th>Status</th><th>Requirement</th><th>Detail</th></tr>
+                        </thead>
+                        <tbody>
+                          {tgVal.client_qc.map((check) => (
+                            <tr key={check.id}>
+                              <td><strong>{check.id}</strong></td>
+                              <td>{check.status.toUpperCase()}</td>
+                              <td>{check.requirement}</td>
+                              <td>{check.detail}</td>
                             </tr>
                           ))}
                         </tbody>

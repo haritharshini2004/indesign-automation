@@ -103,9 +103,11 @@ class TGUnitModel(BaseModel):
 
 def _sort_standards(stds: list[str], mode: str = "alphanumeric") -> list[str]:
     deduped = list(dict.fromkeys(s.strip() for s in stds if s.strip()))
+    if mode in ("alphabetical", "alpha", "casefold"):
+        return sorted(deduped, key=str.casefold)
     if mode == "numeric":
         return sorted(deduped, key=lambda s: [int(p) if p.isdigit() else p for p in re.split(r"(\d+)", s)])
-    return sorted(deduped)
+    return sorted(deduped, key=str.casefold)
 
 
 def _dedupe_merge_notes(raw_notes: list[str]) -> tuple[str, bool]:
@@ -169,6 +171,10 @@ def parse_tg_curriculum(
     current_activity: Optional[TGActivity] = None
     current_task: Optional[TGStudentTask] = None
     seq_seen: list[str] = []
+    section_outline_collect = False
+    collecting_routines = False
+    pending_routines: list[str] = []
+    pending_duration: Optional[str] = None
 
     def _record_seq(tag: str) -> None:
         if not seq_seen or seq_seen[-1] != tag:
@@ -180,32 +186,78 @@ def parse_tg_curriculum(
             continue
 
         # Page 2 narrative / key terms (before any section/lesson begins)
-        if blk.page_number == 1 and blk.role == "title":
+        if blk.page_number == 1 and blk.role == "title" and not re.search(r"check\s+your\s+readiness", txt, re.I):
             _record_seq("title_page")
-        elif blk.page_number == 2 and current_section is None and current_lesson is None:
+
+        if re.match(r"^Section\s+Level\s+Planning\s+Guide\b", txt, re.I):
             _record_seq("unit_narrative")
-            if blk.role == "list_item":
-                model.unit_narrative.bullets.append(txt)
-            elif re.match(r"^Key\s+Terms\s*:", txt, re.I):
-                terms = [t.strip() for t in txt.split(":", 1)[1].split(",") if t.strip()]
-                model.unit_narrative.key_terms.extend(terms)
 
         if re.match(r"^Materials\s+Needed\b", txt, re.I):
             _record_seq("materials_needed")
-        elif re.match(r"^Check\s+Your\s+Readiness\s+A\b", txt, re.I):
+        elif re.match(r"^(?:Grade\s+[\d.]+\s+)?Check\s+Your\s+Readiness\s*\(?A\b", txt, re.I):
             _record_seq("check_your_readiness_a")
-        elif re.match(r"^Check\s+Your\s+Readiness\s+B\b", txt, re.I):
+        elif re.match(r"^(?:Grade\s+[\d.]+\s+)?Check\s+Your\s+Readiness\s*\(?B\b", txt, re.I):
             _record_seq("check_your_readiness_b")
 
         sec_m = re.match(r"^Section\s+([A-Z0-9]+)\b(.*)$", txt, re.I)
-        if sec_m:
+        if sec_m and not re.match(r"^Section\s+Level\s+Planning\s+Guide\b", txt, re.I):
             _record_seq("section_opener")
+            section_outline_collect = True
             current_section = TGSection(section_id=sec_m.group(1), title=txt, page_number=blk.page_number)
             model.sections.append(current_section)
             current_lesson = None
             current_activity = None
             current_task = None
             continue
+
+        if re.match(r"^Section\s+Level\s+Planning\s+Guide\b", txt, re.I):
+            continue
+
+        # The section planning guide is a separate PDF in many batches. Its
+        # objective bullets follow the Section A heading and may be vector bullets
+        # rather than text glyphs, so collect semantic list items until its prose.
+        if section_outline_collect:
+            if blk.role == "list_item":
+                model.unit_narrative.bullets.append(txt)
+                continue
+            if re.match(r"^Key\s+Terms\s*:", txt, re.I):
+                terms = [t.strip() for t in txt.split(":", 1)[1].split(",") if t.strip()]
+                model.unit_narrative.key_terms.extend(terms)
+                continue
+            if blk.role not in ("title", "heading_1", "heading_2", "heading_3"):
+                section_outline_collect = False
+
+        if re.match(r"^Instructional\s+Routines?\s*:?\s*$", txt, re.I):
+            collecting_routines = True
+            continue
+
+        if collecting_routines:
+            routine_target = current_activity.instructional_routines if current_activity is not None else pending_routines
+            if blk.role == "list_item":
+                routine_target.append(re.sub(r"^[•*\-–]+\s*", "", txt).strip())
+                continue
+            dur = re.search(r"\b(\d+\s*min(?:utes?)?)\b", txt, re.I)
+            if dur and re.fullmatch(r"\s*\d+\s*min(?:utes?)?\s*", txt, re.I):
+                if current_activity is not None and not current_activity.duration:
+                    current_activity.duration = dur.group(1)
+                elif pending_duration is None:
+                    pending_duration = dur.group(1)
+                continue
+            if re.search(r"\bMLR\s*\d+\b", txt, re.I) or re.match(r"^(Algebra Talk|Think[- ]Pair[- ]Share|Anticipate,\s*Monitor)", txt, re.I):
+                # Some PDFs omit the vector bullet from extracted text and combine
+                # adjacent routine lines; recover the individual routine labels.
+                mlr = re.search(r"\bMLR\s*\d+\b", txt, re.I)
+                if mlr:
+                    lead = txt[:mlr.start()].strip(" :;,.\t")
+                    tail = txt[mlr.start():].strip()
+                    if lead:
+                        routine_target.append(lead)
+                    routine_target.append(tail)
+                else:
+                    routine_target.append(txt.strip())
+                continue
+            if not re.match(r"^(Warm-?up|Activity\s+\d+|Lesson\s+Synthesis|Cool-?down|Practice\s+Problems)\b", txt, re.I):
+                collecting_routines = False
 
         les_m = re.match(r"^Lesson\s+(\d+)\b(.*)$", txt, re.I)
         if les_m:
@@ -225,6 +277,18 @@ def parse_tg_curriculum(
             current_task = None
             continue
 
+        # Pull bold vocabulary across the full lesson, including activity blocks.
+        # The online-content manifest can later supply/confirm the canonical list;
+        # this source-PDF pass is the local fallback.
+        if current_lesson is not None and blk.spans:
+            for sp in blk.spans:
+                term = re.sub(r"\s+", " ", sp.text).strip(" \t\r\n:;,.\u2022")
+                if sp.bold and term and len(term.split()) <= 4 and not re.match(
+                    r"^(Lesson|Standards|Vocabulary|Key\s+Terms|Student|ASK|SAY|Answer|Question)\b", term, re.I
+                ):
+                    if term.casefold() not in {v.casefold() for v in current_lesson.vocabulary}:
+                        current_lesson.vocabulary.append(term)
+
         # Standards & vocabulary on lesson opener
         if current_lesson is not None and current_activity is None:
             found_stds = std_regex.findall(txt)
@@ -235,11 +299,20 @@ def parse_tg_curriculum(
             if re.match(r"^(Vocabulary|Key\s+Terms)\s*:", txt, re.I):
                 terms = [t.strip() for t in txt.split(":", 1)[1].split(",") if t.strip()]
                 current_lesson.vocabulary.extend(terms)
-            elif blk.spans:
-                for sp in blk.spans:
-                    if sp.bold and sp.text.strip() and not re.match(r"^(Lesson|Standards|Vocabulary|Student)\b", sp.text.strip(), re.I):
-                        if len(sp.text.strip().split()) <= 4:
-                            current_lesson.vocabulary.append(sp.text.strip())
+            materials_match = re.match(r"^Materials(?:\s+Needed)?\s*:\s*(.*)$", txt, re.I)
+            if materials_match:
+                # A lesson-opener material line defaults to the gather column.
+                # Explicit copy/gather labels are split when the source provides them.
+                values = materials_match.group(1).strip()
+                copy_match = re.search(r"\b(?:materials\s+to\s+copy|copy)\s*:\s*(.*)$", values, re.I)
+                gather_match = re.search(r"\b(?:materials\s+to\s+gather|gather)\s*:\s*(.*?)(?=\b(?:materials\s+to\s+copy|copy)\s*:|$)", values, re.I)
+                if copy_match or gather_match:
+                    if gather_match and gather_match.group(1).strip():
+                        current_lesson.materials_to_gather = gather_match.group(1).strip()
+                    if copy_match and copy_match.group(1).strip():
+                        current_lesson.materials_to_copy = copy_match.group(1).strip()
+                elif values:
+                    current_lesson.materials_to_gather = values
 
         if re.match(r"^Student\s+Facing\s+Learning\s+Goals\b", txt, re.I) and current_lesson is not None:
             current_lesson.learning_goals = TGLearningGoals(block_id=blk.block_id, page_number=blk.page_number, title=txt)
@@ -256,6 +329,10 @@ def parse_tg_curriculum(
         if re.match(r"^Warm-?up\b", txt, re.I):
             act_kind = "warm_up"
         elif re.match(r"^Activity\s+\d+\b", txt, re.I):
+            act_kind = "activities"
+        elif re.match(r"^\d+\.\d+\s*[:.]", txt) and not re.search(r"\b(?:Warm-?up|Cool-?down)\b", txt, re.I):
+            # Many curriculum exports name activities with the lesson number
+            # instead of an explicit "Activity 1" heading.
             act_kind = "activities"
         elif re.match(r"^Lesson\s+Synthesis\b", txt, re.I):
             act_kind = "lesson_synthesis"
@@ -283,8 +360,11 @@ def parse_tg_curriculum(
                 kind=act_kind,
                 title=cleaned_title,
                 raw_title=txt,
-                duration=dur_m.group(1) if dur_m else None,
+                duration=dur_m.group(1) if dur_m else pending_duration,
+                instructional_routines=list(pending_routines),
             )
+            pending_routines.clear()
+            pending_duration = None
             current_lesson.activities.append(current_activity)
             current_task = None
             continue
@@ -379,6 +459,8 @@ def parse_tg_curriculum(
 
     # Propagate deduplicated, sorted standards to each section opener strictly from its lesson openers (TG-20)
     for sec in model.sections:
+        for les in sec.lessons:
+            les.standards = _sort_standards(les.standards, std_sort_mode)
         sec_stds = [st for les in sec.lessons for st in les.standards]
         sec.standards = _sort_standards(sec_stds, std_sort_mode)
 
@@ -386,11 +468,18 @@ def parse_tg_curriculum(
     if not model.materials_table:
         for sec in model.sections:
             for les in sec.lessons:
+                if not les.vocabulary:
+                    les.vocabulary = ["None"]
                 model.materials_table.append(TGMaterialsRow(
                     lesson=les.title or f"Lesson {les.lesson_number}",
                     materials_to_gather=les.materials_to_gather or empty_mat,
                     materials_to_copy=les.materials_to_copy or empty_mat,
                 ))
+    else:
+        for sec in model.sections:
+            for les in sec.lessons:
+                if not les.vocabulary:
+                    les.vocabulary = ["None"]
 
     model.page_sequence_detected = seq_seen
 

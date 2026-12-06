@@ -6,17 +6,17 @@ from __future__ import annotations
 import re
 from typing import Any, Optional
 
-# Leading bullet symbols or explicit numbered/lettered/roman list markers followed by whitespace.
-# Requires delimiter (., ), or enclosing parens) for alphanumeric markers so prose ("I think", "a dog")
-# and numbers/negatives ("-5", "1.5") are never stripped.
+# Dashes and asterisks are retained for marker normalization but do not classify a paragraph
+# as a list by themselves. Structural detection lives in pdf_analyzer.
 _LEADING_LIST_MARKER_RE = re.compile(
     r"^(?:"
-    r"[•●○▪▫■□‣⁃–—\-\*★☆\u2022\u25cf\u25cb\u25aa\u2013\u2014]"
+    r"[•●○▪▫■□‣⁃–—\-\*★☆\u2022\u25cf\u25cb\u25aa\u2013\u2014\ufffd]"
     r"|\(\s*(?:\d{1,3}|[ivxlcdmIVXLCDM]{1,6}|[a-zA-Z])\s*\)"
-    r"|(?:\d{1,3}|[ivxlcdmIVXLCDM]{1,6}|[a-zA-Z])[.)]"
+    r"|\d{1,3}[.)]"
+    r"|[a-zA-Z][)]"
     r")\s+"
 )
-_TRAILING_BULLET_RE = re.compile(r"\s+[•●○▪▫■□‣⁃★☆\u2022\u25cf\u25cb\u25aa]\s*$")
+_TRAILING_BULLET_RE = re.compile(r"\s+[•●○▪▫■□‣⁃★☆\u2022\u25cf\u25cb\u25aa\ufffd]\s*$")
 
 _LIST_STYLE_HINT_RE = re.compile(
     r"(bullet|list|blfirst|bllast|blmid|nll|nlf|number\s*list|starred)",
@@ -51,6 +51,38 @@ def has_list_marker(text: str) -> bool:
     if not text:
         return False
     return bool(_LEADING_LIST_MARKER_RE.match(text.strip()))
+
+
+def has_explicit_bullet_marker(text: str) -> bool:
+    """Recognize graphic bullet glyphs without treating ordinary dashes as bullets."""
+    return bool(text and re.match(r"^\s*[•●○▪▫■□‣⁃★☆\u2022\u25cf\u25cb\u25aa]\s+\S", text))
+
+
+def has_ambiguous_bullet_prefix(text: str) -> bool:
+    """Dash/star prefixes require neighboring structural evidence to count as a list."""
+    return bool(text and re.match(r"^\s*[-*–—\ufffd]\s+\S", text))
+
+
+def numbered_list_marker(text: str) -> Optional[tuple[str, int]]:
+    """Return an explicit numeric/letter marker; caller verifies sequence and layout."""
+    if not text:
+        return None
+    m = re.match(r"^\s*(\d{1,3})[.)]\s+\S", text)
+    if m:
+        return ("number", int(m.group(1)))
+    m = re.match(r"^\s*\(\s*([ivxlcdmIVXLCDM]{1,6}|[a-zA-Z])\s*\)\s+\S", text)
+    if m:
+        token = m.group(1)
+        if len(token) == 1 and token.isalpha():
+            return ("letter", ord(token.lower()) - ord("a") + 1)
+        values = {"i": 1, "v": 5, "x": 10, "l": 50, "c": 100, "d": 500, "m": 1000}
+        roman = token.lower()
+        value = sum(-values[c] if i + 1 < len(roman) and values[c] < values[roman[i + 1]] else values[c] for i, c in enumerate(roman))
+        return ("roman", value)
+    m = re.match(r"^\s*([a-zA-Z])[)]\s+\S", text)
+    if m:
+        return ("letter", ord(m.group(1).lower()) - ord("a") + 1)
+    return None
 
 
 def normalize_for_match(text: str) -> str:

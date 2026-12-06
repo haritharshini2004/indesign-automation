@@ -9,6 +9,7 @@ import yaml
 from lxml import etree
 
 from app.pipeline.ir import TemplateSpec
+from app.pipeline.list_utils import has_explicit_bullet_marker, numbered_list_marker
 
 
 CONFIGS_DIR = Path(__file__).resolve().parent / "configs"
@@ -133,6 +134,7 @@ def build_template_catalog(template: TemplateSpec) -> tuple[dict[str, dict[str, 
                         "first_indent": float(ps.get("FirstLineIndent", 0.0)),
                         "based_on": based_on,
                         "inferred_role": role,
+                        "list_type": ps.get("BulletsAndNumberingListType", "NoList"),
                         "usage_rules": _infer_usage_rules(name, role),
                     }
                     seen_defs[f"para:{name}"].append(entry)
@@ -236,6 +238,7 @@ def build_template_catalog(template: TemplateSpec) -> tuple[dict[str, dict[str, 
                 "first_indent": 0.0,
                 "based_on": st.based_on,
                 "inferred_role": st.inferred_role,
+                "list_type": "NoList",
                 "usage_rules": _infer_usage_rules(st.name, st.inferred_role),
             }
             seen_defs[f"para:{st.name}"].append(entry)
@@ -303,6 +306,19 @@ def build_template_catalog(template: TemplateSpec) -> tuple[dict[str, dict[str, 
             if len(sigs) > 1 or len(defs) > 1:
                 duplicates.append({"style_key": key, "count": len(defs), "definitions": defs})
 
+    # Preserve every template style ID for QA even when two style kinds share one display
+    # name (for example a paragraph style and character style both named "Kiddom_Minutes").
+    # The human-readable catalog remains name-keyed, so collisions otherwise hide one ID.
+    catalog["__meta_template_style_ids__"] = {
+        "kind": "meta",
+        "self_ids": sorted({
+            entry["self_id"]
+            for definitions in seen_defs.values()
+            for entry in definitions
+            if entry.get("self_id")
+        }),
+    }
+
     return catalog, duplicates, page_layouts
 
 
@@ -337,7 +353,7 @@ def _infer_sample_role(style_name: str, style_entry: dict[str, Any], sample_text
         return "heading_2"
     if "head" in low or "h3" in low or "heading 3" in low or "heading3" in low or re.match(r"^PART\s+[A-Z0-9]+\b", txt, re.I):
         return "heading_3"
-    if "list" in low or "bullet" in low or re.match(r"^([•\-\*\u2022]|\d+[.)]|[a-zA-Z][.)])\s+", txt):
+    if "list" in low or "bullet" in low or has_explicit_bullet_marker(txt) or numbered_list_marker(txt):
         return "list_item"
     if "caption" in low or "header" in low or "name" in low or re.match(r"^(Name|Date|Figure|Fig\.?|Table)\b", txt, re.I):
         return "caption"
@@ -444,19 +460,13 @@ def extract_template_samples(template: TemplateSpec, catalog: dict[str, dict[str
                     continue
 
                 # Index each distinct ParagraphStyleRange role inside the TextFrame's story
-                seen_psids: set[str] = set()
-                for psr in st_el.xpath(".//*[local-name()='ParagraphStyleRange']"):
+                for story_order, psr in enumerate(st_el.xpath(".//*[local-name()='ParagraphStyleRange']")):
                     p_sid = psr.get("AppliedParagraphStyle", "")
                     if not p_sid or "NormalParagraphStyle" in p_sid or "[No paragraph style]" in p_sid:
                         continue
                     p_name, p_entry = para_by_sid.get(p_sid, (p_sid.split("/")[-1], {}))
                     txt = "".join(c.text or "" for c in psr.xpath(".//*[local-name()='Content']")).strip()
                     role = _infer_sample_role(p_name, p_entry, txt, is_table=False)
-                    dedup_key = f"{p_sid}:{role}"
-                    if dedup_key in seen_psids:
-                        continue
-                    seen_psids.add(dedup_key)
-
                     csr_els = psr.xpath("./*[local-name()='CharacterStyleRange']")
                     c_sid = csr_els[0].get("AppliedCharacterStyle", "CharacterStyle/$ID/[No character style]") if csr_els else "CharacterStyle/$ID/[No character style]"
                     samples.append({
@@ -464,11 +474,14 @@ def extract_template_samples(template: TemplateSpec, catalog: dict[str, dict[str
                         "spread_path": sp_path,
                         "element_self": tf_self,
                         "story_id": parent_story,
+                        "story_order": str(story_order),
                         "source": f"{sp_path} (page {page_label})",
                         "is_master": is_master,
                         "role": role,
+                        "text": txt,
                         "applied_paragraph_style_id": p_sid,
                         "applied_paragraph_style_name": p_name,
+                        "list_type": p_entry.get("list_type", "NoList"),
                         "applied_character_style_id": c_sid,
                         "applied_object_style_id": obj_sid,
                         "applied_object_style_name": obj_name,

@@ -9,6 +9,36 @@ from app.pipeline.ir import DocumentBlock, DocumentIR, VectorRectIR
 QUESTION_RE = re.compile(r"^QUESTION\s+\d+\b", re.IGNORECASE)
 PART_RE = re.compile(r"^PART\s+[A-Z0-9]+\b", re.IGNORECASE)
 LABEL_RE = re.compile(r"^(Name|Date|Class|Period|Kiddom\s+Texas\s+Math)\b", re.IGNORECASE)
+SHOW_ANSWER_BUTTON_RE = re.compile(
+    r"^\s*(?:Show|Hide)\s+Answer(?:\s*[:\-–—]?\s*\(?\d+(?:\.\d+)?\s*(?:points?|pts?)\)?)?\s*$",
+    re.IGNORECASE,
+)
+WEB_QUESTION_BADGE_INLINE_RE = re.compile(
+    r"(?:\b\d+(?:\.\d+)?\s*(?:points?|pts?)\s+)?"
+    r"\b(?:(?:Show|Hide)\s+Answer|Short\s+Answer|Pre-?Filled\s+Answer|Written\s+Response|"
+    r"Fill\s+in\s+the\s+Blank|Multiple\s+Choice|True\s*/\s*False|Matching|Essay|Hot\s+Spot|"
+    r"Drag\s+and\s+Drop|Drawing)\b"
+    r"(?:\s*[:\-–—]?\s*\(?\d+(?:\.\d+)?\s*(?:points?|pts?)\)?)?",
+    re.IGNORECASE,
+)
+WEB_TEXT_FIELD_BOILERPLATE_RE = re.compile(
+    r"Students\s+will\s+have\s+a\s+text\s+field\s+to\s+enter\s+their\s+response\.?"
+    r"(?:\s*If\s+you\s+do\s+not\s+want\s+the\s+question\s+to\s+be\s+auto-?scored,\s*leave\s+this\s+section\s+blank\.?)?",
+    re.IGNORECASE,
+)
+AUTO_SCORED_TAIL_RE = re.compile(
+    r"If\s+you\s+do\s+not\s+want\s+the\s+question\s+to\s+be\s+auto-?scored,\s*leave\s+this\s+section\s+blank\.?",
+    re.IGNORECASE,
+)
+ANSWER_SLOT_LABEL_RE = re.compile(r"^\s*Answer\s*:?\s*$", re.IGNORECASE)
+ANSWER_SLOT_INLINE_RE = re.compile(r"^\s*Answer\s*:\s*\S+", re.IGNORECASE)
+ANSWER_BOUNDARY_RE = re.compile(
+    r"^\s*(?:Note\s+for\s+Evaluating\s+Responses|Part\s+[A-Z0-9]+|Question\s*\d*|Questions|"
+    r"The\s+content\s+in\s+this\s+problem|Warm-?Up|Activity|Lesson|Section|Cool-?Down|"
+    r"Practice\s+Problems|Teacher\s+Instructions|Launch|Instructional\s+Routines|Student[\s-]+Facing)\b",
+    re.IGNORECASE,
+)
+POINTS_LABEL_RE = re.compile(r"^\s*\(?\d+(?:\.\d+)?\s*(?:points?|pts?)\)?\s*$", re.IGNORECASE)
 
 
 def _matches_artifact(text: str, patterns: list[re.Pattern[str]]) -> bool:
@@ -86,10 +116,120 @@ def clean_document(doc_ir: DocumentIR, mode: str = "se") -> tuple[DocumentIR, li
 
     for page in cleaned_ir.pages:
         kept_blocks: list[DocumentBlock] = []
+        # PDF exports may expose interactive answer controls as ordinary text
+        # (either standalone button blocks or inline inside a text block).
+        # Only match the button/badge label itself and a nearby point-count component;
+        # keep normal lesson sentences that mention answers or points.
+        answer_button_ids: set[str] = set()
+        answer_buttons = [
+            b for b in page.blocks
+            if SHOW_ANSWER_BUTTON_RE.fullmatch((b.text or "").strip())
+            or WEB_QUESTION_BADGE_INLINE_RE.search(b.text or "")
+        ]
+        for b in answer_buttons:
+            if SHOW_ANSWER_BUTTON_RE.fullmatch((b.text or "").strip()):
+                answer_button_ids.add(b.block_id)
+        for candidate in page.blocks:
+            if not POINTS_LABEL_RE.fullmatch((candidate.text or "").strip()):
+                continue
+            cb = candidate.bbox
+            cx = (cb.x0 + cb.x1) / 2
+            cy = (cb.y0 + cb.y1) / 2
+            if any(
+                abs(cy - (button.bbox.y0 + button.bbox.y1) / 2) <= 24.0
+                and abs(cx - (button.bbox.x0 + button.bbox.x1) / 2) <= 300.0
+                for button in answer_buttons
+            ):
+                answer_button_ids.add(candidate.block_id)
+
+        in_removed_answer_slot = False
         for blk in page.blocks:
+            blk_txt_stripped = (blk.text or "").strip()
+            if blk.block_id in answer_button_ids:
+                removed_log.append({
+                    "page": page.page_number,
+                    "block_id": blk.block_id,
+                    "text": blk_txt_stripped,
+                    "reason": "answer_button_artifact",
+                })
+                continue
+
+            if mode == "tg":
+                if in_removed_answer_slot:
+                    if (
+                        blk.role in ("title", "heading_1", "heading_2", "heading_3")
+                        or ANSWER_BOUNDARY_RE.match(blk_txt_stripped)
+                    ):
+                        in_removed_answer_slot = False
+                    else:
+                        removed_log.append({
+                            "page": page.page_number,
+                            "block_id": blk.block_id,
+                            "text": blk_txt_stripped,
+                            "reason": "answer_slot_content_removed",
+                        })
+                        continue
+                if ANSWER_SLOT_LABEL_RE.fullmatch(blk_txt_stripped):
+                    in_removed_answer_slot = True
+                    removed_log.append({
+                        "page": page.page_number,
+                        "block_id": blk.block_id,
+                        "text": blk_txt_stripped,
+                        "reason": "answer_slot_removed",
+                    })
+                    continue
+                if ANSWER_SLOT_INLINE_RE.match(blk_txt_stripped):
+                    removed_log.append({
+                        "page": page.page_number,
+                        "block_id": blk.block_id,
+                        "text": blk_txt_stripped,
+                        "reason": "answer_slot_removed",
+                    })
+                    continue
+
             if blk.role in ("image", "table", "equation"):
                 kept_blocks.append(blk)
                 continue
+
+            if (
+                WEB_QUESTION_BADGE_INLINE_RE.search(blk.text or "")
+                or WEB_TEXT_FIELD_BOILERPLATE_RE.search(blk.text or "")
+                or AUTO_SCORED_TAIL_RE.search(blk.text or "")
+            ):
+                orig_inline = blk.text or ""
+                stripped_inline = WEB_TEXT_FIELD_BOILERPLATE_RE.sub(" ", orig_inline)
+                stripped_inline = AUTO_SCORED_TAIL_RE.sub(" ", stripped_inline)
+                stripped_inline = WEB_QUESTION_BADGE_INLINE_RE.sub(" ", stripped_inline)
+                stripped_inline = "\n".join(
+                    re.sub(r"[ \t]{2,}", " ", ln).strip()
+                    for ln in stripped_inline.splitlines()
+                ).strip()
+                if not stripped_inline:
+                    removed_log.append({
+                        "page": page.page_number,
+                        "block_id": blk.block_id,
+                        "text": orig_inline.strip(),
+                        "reason": "answer_button_artifact",
+                    })
+                    continue
+                blk.text = stripped_inline
+                if blk.spans:
+                    cleaned_spans = []
+                    for sp in blk.spans:
+                        sp_txt = WEB_TEXT_FIELD_BOILERPLATE_RE.sub(" ", sp.text or "")
+                        sp_txt = AUTO_SCORED_TAIL_RE.sub(" ", sp_txt)
+                        sp_txt = WEB_QUESTION_BADGE_INLINE_RE.sub(" ", sp_txt)
+                        sp_txt = re.sub(r"[ \t]{2,}", " ", sp_txt).strip()
+                        if sp_txt and not POINTS_LABEL_RE.fullmatch(sp_txt):
+                            sp.text = sp_txt
+                            cleaned_spans.append(sp)
+                    blk.spans = cleaned_spans
+                removed_log.append({
+                    "page": page.page_number,
+                    "block_id": blk.block_id,
+                    "text": orig_inline.strip(),
+                    "reason": "answer_button_inline_removed",
+                })
 
             txt = blk.text.replace("\xa0", " ").strip()
             in_edge = blk.bbox.y0 < top_zone or blk.bbox.y1 > page.height_pt - bot_zone
@@ -110,6 +250,10 @@ def clean_document(doc_ir: DocumentIR, mode: str = "se") -> tuple[DocumentIR, li
             # Apply config classification rules first
             matched_rule = False
             for r_role, r_pat, min_sz in compiled_rules:
+                # PDF list structure is decided by explicit glyphs, sequence, and layout.
+                # A broad marker regex here would incorrectly turn prose into list items.
+                if r_role == "list_item":
+                    continue
                 if r_pat.match(txt) and blk.measured_size >= min_sz:
                     blk.role = r_role
                     matched_rule = True

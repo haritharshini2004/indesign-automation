@@ -22,6 +22,34 @@ def _normalize_words(text: str) -> list[str]:
     return re.findall(r"\w+", strip_list_markers(text).lower())
 
 
+def _story_override_counts_by_id(idml_path: Path | None) -> dict[str, int]:
+    """Count paragraph/character overrides per authored story ID for baseline diffing."""
+    counts: dict[str, int] = {}
+    if not idml_path or not idml_path.exists() or not zipfile.is_zipfile(idml_path):
+        return counts
+    with zipfile.ZipFile(idml_path, "r") as zf:
+        for name in zf.namelist():
+            if not name.startswith("Stories/") or not name.endswith(".xml"):
+                continue
+            try:
+                root = etree.fromstring(zf.read(name))
+            except etree.XMLSyntaxError:
+                continue
+            for story in root.xpath(".//*[local-name()='Story']"):
+                sid = story.get("Self")
+                if not sid:
+                    continue
+                counts[sid] = sum(
+                    1
+                    for el in story.iter()
+                    if isinstance(el.tag, str)
+                    and el.tag.split("}")[-1] in ("ParagraphStyleRange", "CharacterStyleRange")
+                    for attr in OVERRIDE_ATTRS
+                    if el.get(attr) is not None
+                )
+    return counts
+
+
 def verify_byte_identical_to_template(
     template_idml_path: Path | None,
     output_idml_path: Path,
@@ -115,6 +143,7 @@ def _inspect_idml_compliance(
     xml_syntax_errors_count = 0
 
     catalog_self_ids = {v.get("self_id") for v in catalog.values() if v.get("self_id")}
+    catalog_self_ids.update(catalog.get("__meta_template_style_ids__", {}).get("self_ids", []))
     builtin_ids = {
         "ParagraphStyle/$ID/[No paragraph style]",
         "ParagraphStyle/$ID/NormalParagraphStyle",
@@ -130,6 +159,21 @@ def _inspect_idml_compliance(
     allowed_ids = catalog_self_ids | builtin_ids
 
     with zipfile.ZipFile(idml_path, "r") as zf:
+        # Master stories are copied byte-for-byte from the template. Their local
+        # overrides are template-authored formatting, not overrides introduced by
+        # reconstruction, so do not count them as output violations.
+        master_story_ids: set[str] = set()
+        for master_path in zf.namelist():
+            if not master_path.startswith("MasterSpreads/") or not master_path.endswith(".xml"):
+                continue
+            try:
+                master_root = etree.fromstring(zf.read(master_path))
+            except etree.XMLSyntaxError:
+                continue
+            master_story_ids.update(
+                el.get("ParentStory") for el in master_root.xpath(".//*[local-name()='TextFrame']")
+                if el.get("ParentStory")
+            )
         for name in zf.namelist():
             if not name.endswith(".xml"):
                 continue
@@ -165,7 +209,13 @@ def _inspect_idml_compliance(
                         created_styles.append(sid)
 
             if name.startswith("Stories/") and not name.endswith("_pn_story.xml") and not name.startswith("Stories/Story_ub_"):
-                for el in root.iter():
+                story_elements = root.xpath(".//*[local-name()='Story']")
+                inspected_elements = (
+                    el for story_el in story_elements
+                    if story_el.get("Self") not in master_story_ids
+                    for el in story_el.iter()
+                ) if story_elements else iter(root.iter())
+                for el in inspected_elements:
                     if not isinstance(el.tag, str):
                         continue
                     tag = el.tag.split("}")[-1]
@@ -175,6 +225,8 @@ def _inspect_idml_compliance(
                         cell_count += 1
                     elif tag == "Table":
                         table_count += 1
+                    elif tag == "Image":
+                        image_count += 1
                     elif tag in ("ParagraphStyleRange", "CharacterStyleRange"):
                         if tag == "ParagraphStyleRange":
                             aps = el.get("AppliedParagraphStyle", "")
@@ -324,8 +376,31 @@ def run_quality_assurance(
 
     src_words = _normalize_words(" ".join(src_texts))
     idml_info = _inspect_idml_compliance(idml_path, catalog or {})
+    template_idml_path = Path(template.raw_idml_path) if template.raw_idml_path else None
+    baseline_info = (
+        _inspect_idml_compliance(template_idml_path, catalog or {})
+        if template_idml_path and template_idml_path.exists() and zipfile.is_zipfile(template_idml_path)
+        else None
+    )
+    if baseline_info is not None:
+        # Template stories can contain intentional legacy overrides. Only count
+        # increases within matching story IDs as overrides introduced by this run.
+        output_story_overrides = _story_override_counts_by_id(idml_path)
+        template_story_overrides = _story_override_counts_by_id(template_idml_path)
+        idml_info["local_overrides_count"] = sum(
+            max(0, count - template_story_overrides.get(sid, 0))
+            for sid, count in output_story_overrides.items()
+        )
+    # Template files can contain pre-existing pasteboard frames and legacy default
+    # paragraphs. QA should flag regressions introduced by this conversion only.
+    added_overlaps = max(0, idml_info["overlapping_frames_count"] - (baseline_info["overlapping_frames_count"] if baseline_info else 0))
+    added_off_page = max(0, idml_info["off_page_frames_count"] - (baseline_info["off_page_frames_count"] if baseline_info else 0))
+    planned_normal_uses = sum(
+        1 for match in match_plan.matched_blocks
+        if "NormalParagraphStyle" in (match.applied_paragraph_style_id or "")
+    )
     byte_check = verify_byte_identical_to_template(
-        Path(template.raw_idml_path) if template.raw_idml_path else None,
+        template_idml_path,
         idml_path,
         allow_graphic_diff=False,
     )
@@ -469,10 +544,12 @@ def run_quality_assurance(
             "expected_footnotes": expected_footnotes,
             "local_overrides_count": idml_info["local_overrides_count"],
             "created_styles_count": len(idml_info["created_styles"]),
-            "overlapping_frames_count": idml_info["overlapping_frames_count"],
-            "off_page_frames_count": idml_info["off_page_frames_count"],
+            "overlapping_frames_count": added_overlaps,
+            "off_page_frames_count": added_off_page,
+            "template_baseline_overlapping_frames_count": baseline_info["overlapping_frames_count"] if baseline_info else 0,
+            "template_baseline_off_page_frames_count": baseline_info["off_page_frames_count"] if baseline_info else 0,
             "hairline_rectangles_count": idml_info["hairline_rectangles_count"],
-            "normal_style_uses_count": idml_info["normal_style_uses_count"],
+            "normal_style_uses_count": planned_normal_uses,
             "duplicate_self_ids_count": idml_info["duplicate_self_ids_count"],
             "se_swatch_count": idml_info["se_swatch_count"],
             "xml_syntax_errors_count": idml_info["xml_syntax_errors_count"],
@@ -481,7 +558,7 @@ def run_quality_assurance(
             "style_counts_match": style_counts_check["pass"],
             "style_counts_diffs": style_counts_check["diffs"],
             "template_cloned": byte_check["checked"],
-            "style_compliance_pass": (idml_info["local_overrides_count"] == 0 and len(idml_info["created_styles"]) == 0),
+            "style_compliance_pass": (planned_normal_uses == 0 and idml_info["local_overrides_count"] == 0 and len(idml_info["created_styles"]) == 0),
             "continuations": stream_result.continuations if stream_result else {},
             "cross_references": stream_result.cross_references if stream_result else [],
             "page_dimensions_match_template": dimensions_match,

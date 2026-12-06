@@ -51,17 +51,26 @@ def _windows_indesign_do_script(script_path: Path, args: list[str], timeout_sec:
         "  try { $app = [Runtime.InteropServices.Marshal]::GetActiveObject($progId); if ($null -ne $app) { break } } catch {} "
         "}; "
         "if ($null -eq $app) { "
+        # First ask COM to activate InDesign. Some installations register an
+        # out-of-process COM server that starts only through New-Object.
+        "  foreach ($progId in ($progIds | Select-Object -Unique)) { "
+        "    try { $app = New-Object -ComObject $progId; if ($null -ne $app) { break } } catch {} "
+        "  } "
+        "}; "
+        "if ($null -eq $app) { "
         "  $running = Get-Process -Name 'InDesign' -ErrorAction SilentlyContinue; "
         "  if (-not $running) { "
-        "    foreach ($progId in ($progIds | Select-Object -Unique)) { "
-        "      try { $app = New-Object -ComObject $progId; if ($null -ne $app) { break } } catch {} "
-        "    } "
-        f"    if ($null -eq $app -and '{exe_str}' -ne '' -and (Test-Path '{exe_str}')) {{ "
+        f"    if ('{exe_str}' -ne '' -and (Test-Path '{exe_str}')) {{ "
         f"      Start-Process -FilePath '{exe_str}' -WindowStyle Minimized; "
         "      for ($w = 0; $w -lt 30 -and $null -eq $app; $w++) { "
         "        Start-Sleep -Seconds 1; "
         "        foreach ($progId in ($progIds | Select-Object -Unique)) { "
         "          try { $app = [Runtime.InteropServices.Marshal]::GetActiveObject($progId); if ($null -ne $app) { break } } catch {} "
+        "        } "
+        "      }; "
+        "      if ($null -eq $app) { "
+        "        foreach ($progId in ($progIds | Select-Object -Unique)) { "
+        "          try { $app = New-Object -ComObject $progId; if ($null -ne $app) { break } } catch {} "
         "        } "
         "      } "
         "    } "
@@ -75,6 +84,11 @@ def _windows_indesign_do_script(script_path: Path, args: list[str], timeout_sec:
         if res.returncode == 0:
             return True, ""
         err = (res.stderr or res.stdout or "").strip()
+        if "80070005" in err or "E_ACCESSDENIED" in err or "Access is denied" in err:
+            return False, (
+                "Windows denied Adobe InDesign COM activation (0x80070005). "
+                "Run InDesign and this automation under the same Windows account and privilege level, then retry."
+            )
         if res.returncode == 2 or "80080005" in err or "CO_E_SERVER_EXEC_FAILURE" in err:
             return False, "Adobe InDesign COM server did not respond (ensure InDesign is open and running at the same privilege level)."
         return False, "Adobe InDesign ExtendScript could not run on this host."

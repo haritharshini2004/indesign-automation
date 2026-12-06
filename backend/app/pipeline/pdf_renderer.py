@@ -375,12 +375,15 @@ def render_reconstructed_pdf(
 
             _advance_page_or_col(space_before + leading * 1.5 + space_after)
             col_x0 = m.left + current_col * (col_w + m.column_gutter)
+            source_indent = max(0.0, min(48.0, blk.source_indent_delta_pt))
+            col_x0 += source_indent
+            paragraph_w = max(24.0, col_w - source_indent)
             cursor_y += space_before
             used_h = _draw_text_guaranteed(
                 page=page,
                 x0=col_x0,
                 y0=cursor_y,
-                width=col_w,
+                width=paragraph_w,
                 max_bottom=h - m.bottom,
                 text=text,
                 fontsize=pt_size,

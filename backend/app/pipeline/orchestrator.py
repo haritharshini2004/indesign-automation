@@ -1,11 +1,12 @@
 import json
 import re
+import shutil
 from pathlib import Path
 from typing import Callable, Optional
 
 from app.config import settings
 from app.pipeline.build import build_package
-from app.pipeline.catalog import build_template_catalog, save_catalog_json
+from app.pipeline.catalog import build_template_catalog, load_tg_config, save_catalog_json
 from app.pipeline.clean import clean_document
 from app.pipeline.export import export_indd_and_pdf
 from app.pipeline.extract import extract_pdf
@@ -64,8 +65,20 @@ def run_reconstruction_pipeline(
     )
     cleaned_ir, removed_log = clean_document(raw_ir, mode=resolved_mode)
     tg_norm_changes: list[dict] = []
+    tg_cfg = load_tg_config() if resolved_mode == "tg" else None
+    is_tx_tg = bool(
+        resolved_mode == "tg"
+        and (
+            (tg_profile or "auto").lower().strip() in ("tx", "tx_im_te", "kiddom_tx")
+            or re.search(r"\bTX[_-]IM[_-]TE\b", f"{pdf_path.stem} {template_path.stem}", re.IGNORECASE)
+        )
+    )
+    if is_tx_tg and tg_cfg is not None:
+        # The supplied TX reference contains no "Digital Purpose" insert. Strip
+        # that injected heading/block for TX only; retain curricular digital-tool mentions.
+        tg_cfg["tx_digital_purpose_regex"] = [r"\s*Digital\s+Purpose\s*:?\s*"]
     if resolved_mode == "tg" and apply_tg_rules:
-        cleaned_ir, tg_norm_changes = normalize_tg_ir(cleaned_ir, apply_rules=True)
+        cleaned_ir, tg_norm_changes = normalize_tg_ir(cleaned_ir, tg_cfg=tg_cfg, apply_rules=True)
     stream_result = build_unified_content_stream(cleaned_ir)
     if removed_log:
         stream_result.removed_furniture.extend(removed_log)
@@ -76,9 +89,16 @@ def run_reconstruction_pipeline(
     _notify("stage_2_analyze_template", 35)
     effective_tpl_path = template_path
     tpl_export_warning: Optional[str] = None
+    template_work_dir: Optional[Path] = None
     if template_path.suffix.lower() in (".indd", ".indt"):
-        tpl_copy_idml = output_dir / "_template_copy.idml"
-        exported_ok, export_msg = export_indd_to_idml(template_path, tpl_copy_idml, settings.indesign_executable)
+        # Never let the automation edit the uploaded template. InDesign exports a
+        # working copy, and the filled copy is later saved as final_document.indd.
+        template_work_dir = output_dir / "_working_template"
+        template_work_dir.mkdir(parents=True, exist_ok=True)
+        native_template_copy = template_work_dir / f"source_template_copy{template_path.suffix.lower()}"
+        shutil.copy2(template_path, native_template_copy)
+        tpl_copy_idml = template_work_dir / "source_template_copy.idml"
+        exported_ok, export_msg = export_indd_to_idml(native_template_copy, tpl_copy_idml, settings.indesign_executable)
         if exported_ok and tpl_copy_idml.exists():
             effective_tpl_path = tpl_copy_idml
         else:
@@ -172,7 +192,7 @@ def run_reconstruction_pipeline(
     report["template_cloned_from_idml"] = bool(template_spec.raw_idml_path)
     if resolved_mode == "tg":
         tg_profile_info = detect_tg_profile(template_spec, requested_profile=tg_profile)
-        tg_model = parse_tg_curriculum(cleaned_ir)
+        tg_model = parse_tg_curriculum(cleaned_ir, tg_cfg=tg_cfg)
         tg_val = validate_tg_rules(
             unit_model=tg_model,
             doc_ir=cleaned_ir,
@@ -180,6 +200,7 @@ def run_reconstruction_pipeline(
             match_plan=match_plan,
             quality_checks=report.get("quality_checks", {}),
             catalog=catalog,
+            tg_cfg=tg_cfg,
         )
         report["tg_profile"] = tg_profile_info
         report["tg_inputs"] = tg_inputs_manifest or []
@@ -196,8 +217,31 @@ def run_reconstruction_pipeline(
             "ocr_low_confidence_pages": tg_model.ocr_low_confidence_pages,
             "assumptions": tg_model.assumptions,
         }
+        has_blue_anno = any(
+            any(token in st.name.casefold() for token in ("anno", "answer", "note", "ner"))
+            and any(color in (st.fill_color or "").casefold() for color in ("blue", "cyan", "c=100 m=0 y=0 k=0"))
+            for st in template_spec.paragraph_styles
+        )
+        report["kiddom_qc_source_status"] = {
+            "online_content_attached": False,
+            "standards_source": "source-document extraction; online source not attached for verification",
+            "answer_key_source": "source-document extraction; online correct-option descriptions not attached for verification",
+            "template_anno_blue_style_available": has_blue_anno,
+            "native_layout_checks": "verified" if export_info.get("indd_generated") else "requires InDesign; native export did not complete",
+            "native_only_checks": ["bleed", "facing-page recto/verso", "overset text", "font substitution in InDesign"],
+        }
         report["tg_validation"] = tg_val
     write_validation_reports(report, output_dir)
+
+    # The filled IDML was needed for template-slot reconstruction and QA. When
+    # native InDesign export succeeds for an uploaded INDD/INDT, keep only the
+    # native document as the deliverable. Retain final_document.idml on failure
+    # so it remains available as the requested fallback.
+    if export_info.get("indd_generated"):
+        idml_path.unlink(missing_ok=True)
+    if template_work_dir is not None:
+        if template_work_dir.parent.resolve() == output_dir.resolve():
+            shutil.rmtree(template_work_dir, ignore_errors=True)
 
     _notify("completed", 100)
     return {

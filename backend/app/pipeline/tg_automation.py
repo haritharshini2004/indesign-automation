@@ -23,15 +23,18 @@ from app.pipeline.ir import DocumentIR, TemplateSpec
 
 ProgressCallback = Optional[Callable[[str, int], None]]
 
-_DIGITAL_RESPONSE_HINT_RE = re.compile(
-    r"(Students will have a text (?:entry box|field) to enter their response\.?"
-    r"|If you do not want the question to be auto-scored,\s*leave this section blank\.?)",
-    re.IGNORECASE,
-)
-
-
 def _natural_sort_key(name: str) -> list[Any]:
     return [int(tok) if tok.isdigit() else tok.lower() for tok in re.split(r"(\d+)", name)]
+
+
+def _tg_input_sort_key(path: Path) -> tuple[int, list[Any]]:
+    """Sort TG fragments by their semantic section before their filename number."""
+    name = path.name.lower()
+    if "check your readiness" in name:
+        return 0, _natural_sort_key(name)
+    if "section level planning" in name or ("section" in name and "equivalent" in name):
+        return 1, _natural_sort_key(name)
+    return 2, _natural_sort_key(name)
 
 
 def _docx_to_pdf(docx_path: Path, out_pdf_path: Path) -> Path:
@@ -109,7 +112,7 @@ def merge_tg_inputs(
         raise ValueError("At least one input PDF or DOCX file is required.")
 
     work_dir.mkdir(parents=True, exist_ok=True)
-    ordered = sorted(input_paths, key=lambda p: _natural_sort_key(p.name)) if sort_naturally else list(input_paths)
+    ordered = sorted(input_paths, key=_tg_input_sort_key) if sort_naturally else list(input_paths)
 
     manifest: list[dict[str, Any]] = []
     if len(ordered) == 1 and ordered[0].suffix.lower() == ".pdf":
@@ -263,33 +266,56 @@ def normalize_tg_ir(
 
     cfg = tg_cfg or load_tg_config()
     digital_res = [re.compile(p, re.IGNORECASE) for p in cfg.get("digital_only", {}).get("regex", [])]
+    tx_digital_purpose_res = [re.compile(p, re.IGNORECASE) for p in cfg.get("tx_digital_purpose_regex", [])]
     std_regex = re.compile(cfg.get("standards", {}).get("regex", r"\b\d+\.[A-Z]{1,4}\.[A-Z0-9]+(?:\.[a-z0-9]+)?\b"))
 
     normalized = doc_ir.model_copy(deep=True)
     changes: list[dict[str, Any]] = []
 
+    skipping_digital_purpose = False
     for page in normalized.pages:
         seen_stds_on_page: set[str] = set()
         kept_blocks = []
         for blk in page.blocks:
             txt = blk.text or ""
             if not txt.strip():
-                kept_blocks.append(blk)
+                if not skipping_digital_purpose:
+                    kept_blocks.append(blk)
                 continue
 
-            # 1. Strip digital-only platform prompts
-            if any(rx.search(txt) for rx in digital_res) or _DIGITAL_RESPONSE_HINT_RE.search(txt):
-                cleaned_txt = _DIGITAL_RESPONSE_HINT_RE.sub("", txt).strip()
-                if not cleaned_txt or any(rx.search(txt) for rx in digital_res):
+            if skipping_digital_purpose:
+                if blk.role in ("title", "heading_1", "heading_2", "heading_3"):
+                    skipping_digital_purpose = False
+                else:
                     changes.append({
-                        "rule": "digital_only_removed",
+                        "rule": "tx_digital_purpose_section_removed",
                         "page": page.page_number,
                         "block_id": blk.block_id,
                         "detail": txt[:80],
                     })
                     continue
-                blk.text = cleaned_txt
-                txt = cleaned_txt
+
+            if tx_digital_purpose_res and any(rx.fullmatch(txt) for rx in tx_digital_purpose_res):
+                changes.append({
+                    "rule": "tx_digital_purpose_section_removed",
+                    "page": page.page_number,
+                    "block_id": blk.block_id,
+                    "detail": txt[:80],
+                })
+                skipping_digital_purpose = True
+                continue
+
+            # 1. Strip digital-only platform prompts
+            if any(rx.search(txt) for rx in digital_res):
+                # Only configured platform/applet cues are removed. Response-field
+                # instructions are authored curriculum text and are kept verbatim.
+                changes.append({
+                    "rule": "digital_only_removed",
+                    "page": page.page_number,
+                    "block_id": blk.block_id,
+                    "detail": txt[:80],
+                })
+                continue
 
             # 2. Hyphenation & title casing fixes
             orig_txt = txt
@@ -374,6 +400,7 @@ def discover_template_tg_roles(
 
     result: dict[str, Optional[str]] = {
         "magenta_answer_style": None,
+        "answer_annotation_blue_style": None,
         "ask_say_char_style": None,
         "task_box_table_style": None,
         "task_box_object_style": None,
@@ -383,7 +410,9 @@ def discover_template_tg_roles(
     except ET.ParseError:
         return result
 
-    # 1. Magenta Answer / Note for Evaluating Responses paragraph style
+    # 1. Prefer the client-required blue Anno paragraph style. Preserve the
+    # legacy magenta result separately so older profiles can still resolve it.
+    blue_answer_candidates: list[tuple[int, str]] = []
     para_candidates: list[tuple[int, str]] = []
     for ps in s_root.iter("ParagraphStyle"):
         sid = ps.get("Self", "")
@@ -391,6 +420,9 @@ def discover_template_tg_roles(
         fc = ps.get("FillColor", "")
         if "$ID/" in sid:
             continue
+        if fc in blue_colors:
+            if any(token in name for token in ("anno", "answer", "note", "ner")):
+                blue_answer_candidates.append((5, sid))
         score = 0
         if fc in magenta_colors:
             score += 3
@@ -403,6 +435,9 @@ def discover_template_tg_roles(
     if para_candidates:
         para_candidates.sort(key=lambda x: -x[0])
         result["magenta_answer_style"] = para_candidates[0][1]
+    if blue_answer_candidates:
+        blue_answer_candidates.sort(key=lambda x: -x[0])
+        result["answer_annotation_blue_style"] = blue_answer_candidates[0][1]
 
     # 2. Blue ASK/SAY character style
     char_candidates: list[tuple[int, str]] = []
