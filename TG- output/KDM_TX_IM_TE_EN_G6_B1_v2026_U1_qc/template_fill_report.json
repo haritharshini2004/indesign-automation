@@ -1,0 +1,2424 @@
+{
+  "template_slots": 500,
+  "matched": [
+    {
+      "block_id": "blk_1_2",
+      "role": "title",
+      "style": "ParagraphStyle/Kiddom_Lesson Title",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_1_4",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_1_3",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_1_5",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_1_18",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_1_6",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_1_7",
+      "role": "heading_3",
+      "style": "ParagraphStyle/Kiddom_Lesson Title",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_1_8",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_1_9",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_1_10",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_1_12",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_1_20",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_1_13",
+      "role": "heading_2",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_1_21",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_1_15",
+      "role": "heading_3",
+      "style": "ParagraphStyle/Kiddom_Lesson Title",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_1_16",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_1_17",
+      "role": "footnote",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_2_25",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_2_27",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_2_40",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_2_28",
+      "role": "heading_2",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_2_41",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_2_29",
+      "role": "heading_3",
+      "style": "ParagraphStyle/Kiddom_Lesson Title",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_2_30",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_2_31",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_2_32",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_2_33",
+      "role": "heading_2",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_2_43",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_2_35",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_2_51",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_2_45",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_2_46",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_2_47",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_2_48",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_2_49",
+      "role": "heading_2",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_2_50",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_3_54",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_3_68",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_3_58",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_3_59",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_3_60",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_3_61",
+      "role": "heading_2",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_3_62",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_3_64",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_5_73",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_5_75",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_5_74",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_5_76",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_5_89",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_5_77",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_5_78",
+      "role": "heading_3",
+      "style": "ParagraphStyle/Kiddom_Lesson Title",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_5_79",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_5_80",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_5_81",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_5_83",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_5_91",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_5_84",
+      "role": "heading_2",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_5_92",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_5_86",
+      "role": "heading_3",
+      "style": "ParagraphStyle/Kiddom_Lesson Title",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_5_93",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_5_88",
+      "role": "footnote",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_6_96",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_6_98",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_6_112",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_6_99",
+      "role": "heading_2",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_6_100",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_6_101",
+      "role": "heading_3",
+      "style": "ParagraphStyle/Kiddom_Lesson Title",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_6_102",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_6_103",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_6_104",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_6_105",
+      "role": "heading_2",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_6_106",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_6_107",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_6_122",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_6_115",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_6_116",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_6_117",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_6_118",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_6_119",
+      "role": "footnote",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_6_120",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_6_121",
+      "role": "footnote",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_7_125",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_7_126",
+      "role": "heading_2",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_7_127",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_7_128",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_7_142",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_7_132",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_7_133",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_7_134",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_7_135",
+      "role": "heading_2",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_7_136",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_7_138",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_9_147",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_9_153",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_9_148",
+      "role": "list_item",
+      "style": "ParagraphStyle/Kiddom_BLFirst",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_9_149",
+      "role": "list_item",
+      "style": "ParagraphStyle/Kiddom_BLLast",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_9_150",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_9_151",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_9_152",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_9_158",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_9_154",
+      "role": "list_item",
+      "style": "ParagraphStyle/Kiddom_BLFirst",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_9_155",
+      "role": "list_item",
+      "style": "ParagraphStyle/Kiddom_BLLast",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_9_156",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_9_157",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_10_161",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_12_166",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_12_168",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_12_167",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_12_171",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_12_169",
+      "role": "list_item",
+      "style": "ParagraphStyle/Kiddom_BLFirst",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_12_170",
+      "role": "list_item",
+      "style": "ParagraphStyle/Kiddom_BLLast",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_12_173",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_12_172",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_12_178",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_12_179",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_12_174",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_12_180",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_12_175",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_12_176",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_12_177",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_12_183",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_12_181",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_12_182",
+      "role": "list_item",
+      "style": "ParagraphStyle/Kiddom_BLFirst",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_13_188",
+      "role": "list_item",
+      "style": "ParagraphStyle/Kiddom_BLFirst",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_13_189",
+      "role": "list_item",
+      "style": "ParagraphStyle/Kiddom_BLFirst",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_13_190",
+      "role": "list_item",
+      "style": "ParagraphStyle/Kiddom_BLFirst",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_13_191",
+      "role": "list_item",
+      "style": "ParagraphStyle/Kiddom_BLLast",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_13_192",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_13_193",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_13_199",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_13_194",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_13_195",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_13_196",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_13_197",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_13_186",
+      "role": "table",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_13_198",
+      "role": "heading_2",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_13_187",
+      "role": "table",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_15_205",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_15_208",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_15_206",
+      "role": "list_item",
+      "style": "ParagraphStyle/Kiddom_BLFirst",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_15_207",
+      "role": "list_item",
+      "style": "ParagraphStyle/Kiddom_BLLast",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_15_211",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_15_209",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_15_210",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_15_217",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_15_212",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_15_213",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_15_214",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_15_215",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_15_216",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_16_225",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_16_222",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_16_226",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_16_227",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_16_223",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_16_229",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_16_224",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_16_240",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_16_231",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_16_232",
+      "role": "heading_3",
+      "style": "ParagraphStyle/Kiddom_Lesson Title",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_16_233",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_16_234",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_16_235",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_16_236",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_16_220",
+      "role": "table",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_16_237",
+      "role": "heading_3",
+      "style": "ParagraphStyle/Kiddom_Lesson Title",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_16_238",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_16_239",
+      "role": "footnote",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_17_245",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_17_247",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_17_250",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_17_248",
+      "role": "heading_2",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_17_249",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_17_262",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_17_251",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_17_252",
+      "role": "heading_3",
+      "style": "ParagraphStyle/Kiddom_Lesson Title",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_17_253",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_17_254",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_17_243",
+      "role": "table",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_17_255",
+      "role": "heading_2",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_17_244",
+      "role": "table",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_17_256",
+      "role": "heading_3",
+      "style": "ParagraphStyle/Kiddom_Lesson Title",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_17_257",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_17_258",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_17_259",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_17_260",
+      "role": "footnote",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_17_261",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_18_269",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_18_267",
+      "role": "heading_2",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_18_270",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_20_278",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_20_281",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_20_279",
+      "role": "list_item",
+      "style": "ParagraphStyle/Kiddom_BLFirst",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_20_280",
+      "role": "list_item",
+      "style": "ParagraphStyle/Kiddom_BLLast",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_20_284",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_20_282",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_20_283",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_20_288",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_20_285",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_20_286",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_20_287",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_20_291",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_20_289",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_20_290",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_20_293",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_20_292",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_21_297",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_21_298",
+      "role": "list_item",
+      "style": "ParagraphStyle/Kiddom_BLFirst",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_21_299",
+      "role": "list_item",
+      "style": "ParagraphStyle/Kiddom_BLLast",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_21_304",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_21_300",
+      "role": "list_item",
+      "style": "ParagraphStyle/Kiddom_BLFirst",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_21_301",
+      "role": "list_item",
+      "style": "ParagraphStyle/Kiddom_BLLast",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_21_302",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_21_303",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_21_315",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_21_305",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_21_306",
+      "role": "heading_3",
+      "style": "ParagraphStyle/Kiddom_Lesson Title",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_21_307",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_21_308",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_21_309",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_21_310",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_21_311",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_21_316",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_21_313",
+      "role": "heading_2",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_21_314",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_22_319",
+      "role": "heading_3",
+      "style": "ParagraphStyle/Kiddom_Lesson Title",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_22_320",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_22_321",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_22_322",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_22_324",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_22_327",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_22_325",
+      "role": "heading_2",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_22_326",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_22_344",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_22_329",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_22_330",
+      "role": "heading_3",
+      "style": "ParagraphStyle/Kiddom_Lesson Title",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_22_331",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_22_332",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_22_333",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_22_334",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_22_335",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_22_345",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_22_337",
+      "role": "heading_2",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_22_346",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_22_339",
+      "role": "heading_3",
+      "style": "ParagraphStyle/Kiddom_Lesson Title",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_22_340",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_22_341",
+      "role": "footnote",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_22_342",
+      "role": "footnote",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_22_343",
+      "role": "footnote",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_23_349",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_23_352",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_23_350",
+      "role": "heading_2",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_23_351",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_23_370",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_23_354",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_23_355",
+      "role": "heading_3",
+      "style": "ParagraphStyle/Kiddom_Lesson Title",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_23_356",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_23_357",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_23_358",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_23_371",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_23_360",
+      "role": "heading_2",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_23_361",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_23_362",
+      "role": "heading_3",
+      "style": "ParagraphStyle/Kiddom_Lesson Title",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_23_363",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_23_364",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_23_365",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_23_367",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_23_373",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_23_368",
+      "role": "heading_2",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_23_369",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_23_376",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_23_375",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_24_379",
+      "role": "heading_3",
+      "style": "ParagraphStyle/Kiddom_Lesson Title",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_24_394",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_24_381",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_24_382",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_24_384",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_24_395",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_24_385",
+      "role": "heading_2",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_24_396",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_24_386",
+      "role": "heading_3",
+      "style": "ParagraphStyle/Kiddom_Lesson Title",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_24_387",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_24_388",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_24_389",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_24_391",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_24_397",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_24_392",
+      "role": "heading_2",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_24_393",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_24_399",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_24_401",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_24_400",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_25_411",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_25_405",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_25_406",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_25_407",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_25_409",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_25_413",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_25_410",
+      "role": "heading_2",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_25_414",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_25_422",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_25_415",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_25_416",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_25_417",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_25_418",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_25_419",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_25_420",
+      "role": "heading_2",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_25_421",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_27_427",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_27_432",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_27_428",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_27_429",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_27_433",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_27_430",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_27_434",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_27_431",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_29_439",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_29_441",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_29_440",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_29_443",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_29_442",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_29_454",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_29_445",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_29_446",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_29_455",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_29_447",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_29_456",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_29_448",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_29_457",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_29_449",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_29_450",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_29_451",
+      "role": "heading_2",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_29_452",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_29_463",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_29_460",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_29_461",
+      "role": "footnote",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_29_462",
+      "role": "footnote",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_30_466",
+      "role": "heading_2",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_30_467",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_30_473",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_30_471",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_30_472",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_32_479",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_32_485",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_32_480",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_32_482",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_32_478",
+      "role": "table",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_32_487",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_32_483",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_32_484",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_32_488",
+      "role": "equation",
+      "style": "ParagraphStyle/Kiddom_BodyText",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_34_494",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_34_510",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_34_495",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_34_496",
+      "role": "heading_3",
+      "style": "ParagraphStyle/Kiddom_Lesson Title",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_34_497",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_34_498",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_34_499",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_34_500",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_34_493",
+      "role": "table",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_34_511",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_34_501",
+      "role": "heading_2",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_34_502",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_34_504",
+      "role": "heading_3",
+      "style": "ParagraphStyle/Kiddom_Lesson Title",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_34_505",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_34_506",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_34_507",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_34_509",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_34_514",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_35_517",
+      "role": "heading_2",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_35_518",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_35_534",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_35_519",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_35_520",
+      "role": "heading_3",
+      "style": "ParagraphStyle/Kiddom_Lesson Title",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_35_521",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_35_522",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_35_523",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_35_524",
+      "role": "heading_2",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_35_536",
+      "role": "equation",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_35_525",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_35_526",
+      "role": "heading_3",
+      "style": "ParagraphStyle/Kiddom_Lesson Title",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_35_527",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_35_528",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_35_529",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_35_531",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_35_538",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_35_532",
+      "role": "heading_2",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_35_533",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_35_539",
+      "role": "equation",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_35_543",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_35_540",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_35_541",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_35_542",
+      "role": "footnote",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_36_546",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_36_547",
+      "role": "heading_2",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_36_548",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_36_557",
+      "role": "heading_1",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_36_550",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_36_551",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText with space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_36_552",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_36_553",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_BodyText after space",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_36_554",
+      "role": "heading_2",
+      "style": "ParagraphStyle/Kiddom_Header",
+      "story": "u6bb1"
+    },
+    {
+      "block_id": "blk_36_555",
+      "role": "paragraph",
+      "style": "ParagraphStyle/Kiddom_NER_Text ",
+      "story": "u6bb1"
+    }
+  ],
+  "inserted_extra": [
+    {
+      "block_id": "blk_1_1",
+      "role": "image",
+      "story": "u6bb1"
+    }
+  ],
+  "template_removed": [],
+  "template_kept_unverified": [],
+  "unplaced": [],
+  "frame_adjustments": [],
+  "warnings": [],
+  "word_recall": 1.0,
+  "deleted_after_verification": true
+}
