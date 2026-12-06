@@ -33,7 +33,14 @@ backend/storage/*.db
 *.spec.json
 *.validate.json
 # TG/
-# TG- output/
+TG- output/
+
+# Desktop / PyInstaller / Electron Build Artifacts
+backend/build_pyinstaller/
+backend/*.spec
+electron/node_modules/
+electron/dist/
+electron/backend_dist/
 
 # Environment & IDE
 .env

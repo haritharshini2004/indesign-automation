@@ -1,11 +1,14 @@
 import hashlib
+import os
 import shutil
+import sys
 import uuid
 from pathlib import Path
 
 from fastapi import BackgroundTasks, Depends, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -530,3 +533,33 @@ def validate_tg_documents(
         return base_report
     finally:
         shutil.rmtree(val_dir, ignore_errors=True)
+
+
+def _resolve_frontend_dist() -> Path | None:
+    env_dist = os.environ.get("DOC_RECON_FRONTEND_DIST", "").strip()
+    candidates: list[Path] = []
+    if env_dist:
+        candidates.append(Path(env_dist))
+    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+        candidates.append(Path(sys._MEIPASS) / "frontend_dist")
+    candidates.append(Path(__file__).resolve().parents[2] / "frontend" / "dist")
+    for cand in candidates:
+        if cand.is_dir() and (cand / "index.html").is_file():
+            return cand
+    return None
+
+
+_FRONTEND_DIST = _resolve_frontend_dist()
+if _FRONTEND_DIST is not None:
+    _ASSETS_DIR = _FRONTEND_DIST / "assets"
+    if _ASSETS_DIR.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(_ASSETS_DIR)), name="frontend_assets")
+
+    @app.get("/{full_path:path}")
+    def serve_spa(full_path: str):
+        if full_path.startswith("api/"):
+            raise HTTPException(status_code=404, detail="Not found")
+        target = (_FRONTEND_DIST / full_path).resolve()
+        if full_path and target.is_file() and _FRONTEND_DIST.resolve() in target.parents:
+            return FileResponse(str(target))
+        return FileResponse(str(_FRONTEND_DIST / "index.html"))
