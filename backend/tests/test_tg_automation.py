@@ -684,3 +684,123 @@ def test_clean_removes_web_ui_answer_slots_and_only_note_body_is_magenta(tmp_pat
     assert magenta_blocks == ["b10"]
 
 
+def test_tx_replaces_master_header_logos_and_strips_text_rectangle_shapes(tmp_path: Path):
+    from app.pipeline.content_matcher import MatchPlan
+    from app.pipeline.template_analyzer import analyze_template
+    from app.pipeline.template_fill import fill_template_idml
+
+    tpl_path = tmp_path / "tx_logo_rect.idml"
+    _make_minimal_tg_idml(tpl_path)
+    master_with_2_logos = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<idPkg:MasterSpread xmlns:idPkg="http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging" DOMVersion="19.0">
+  <MasterSpread Self="ub0" Name="A-Master" PageCount="2">
+    <Page Self="ub1" Name="A1" GeometricBounds="0 0 792 612"/>
+    <Page Self="ub2" Name="A2" GeometricBounds="0 0 792 612"/>
+    <Rectangle Self="logo_l" ContentType="GraphicType" ItemTransform="1 0 0 1 -513 -360">
+      <Image Self="img_l" ItemTransform="1 0 0 1 -36 -36">
+        <Properties><GraphicBounds Left="0" Top="0" Right="72" Bottom="72"/></Properties>
+        <Link Self="lnk_l" LinkResourceURI="file:C:/old/VA%20Math%20Logo_1%20inch.png" StoredState="Normal"/>
+      </Image>
+    </Rectangle>
+    <Rectangle Self="logo_r" ContentType="GraphicType" ItemTransform="1 0 0 1 513 -360">
+      <Image Self="img_r" ItemTransform="1 0 0 1 -36 -36">
+        <Properties><GraphicBounds Left="0" Top="0" Right="72" Bottom="72"/></Properties>
+        <Link Self="lnk_r" LinkResourceURI="file:C:/old/VA%20Math%20Logo_1%20inch.png" StoredState="Normal"/>
+      </Image>
+    </Rectangle>
+  </MasterSpread>
+</idPkg:MasterSpread>"""
+    designmap = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Document xmlns:idPkg="http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging" DOMVersion="19.0" Self="d" StoryList="u100 u200">
+  <idPkg:Graphic src="Resources/Graphic.xml"/>
+  <idPkg:Fonts src="Resources/Fonts.xml"/>
+  <idPkg:Styles src="Resources/Styles.xml"/>
+  <idPkg:Preferences src="Resources/Preferences.xml"/>
+  <idPkg:MasterSpread src="MasterSpreads/MasterSpread_ub0.xml"/>
+  <idPkg:Spread src="Spreads/Spread_s1.xml"/>
+  <idPkg:Spread src="Spreads/Spread_s2.xml"/>
+  <idPkg:Story src="Stories/Story_u100.xml"/>
+  <idPkg:Story src="Stories/Story_u200.xml"/>
+</Document>"""
+    spread1 = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<idPkg:Spread xmlns:idPkg="http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging" DOMVersion="19.0">
+  <Spread Self="s1" PageCount="1">
+    <Page Self="p1" Name="1" GeometricBounds="0 0 792 612" ItemTransform="1 0 0 1 0 0"/>
+    <Rectangle Self="text_rect_box" ContentType="Unassigned" ItemTransform="1 0 0 1 0 0"/>
+    <TextFrame Self="tf1" ParentStory="u100" ItemTransform="1 0 0 1 0 0">
+      <Properties><PathGeometry><GeometryPathType PathOpen="false"><PathPointArray>
+        <PathPointType Anchor="54 54"/><PathPointType Anchor="54 738"/><PathPointType Anchor="558 738"/><PathPointType Anchor="558 54"/>
+      </PathPointArray></GeometryPathType></PathGeometry></Properties>
+    </TextFrame>
+  </Spread>
+</idPkg:Spread>"""
+    spread2 = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<idPkg:Spread xmlns:idPkg="http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging" DOMVersion="19.0">
+  <Spread Self="s2" PageCount="1">
+    <Page Self="p2" Name="2" GeometricBounds="0 0 792 612" ItemTransform="1 0 0 1 0 0"/>
+    <TextFrame Self="tf2" ParentStory="u200" ItemTransform="1 0 0 1 0 0">
+      <Properties><PathGeometry><GeometryPathType PathOpen="false"><PathPointArray>
+        <PathPointType Anchor="54 54"/><PathPointType Anchor="54 738"/><PathPointType Anchor="558 738"/><PathPointType Anchor="558 54"/>
+      </PathPointArray></GeometryPathType></PathGeometry></Properties>
+    </TextFrame>
+  </Spread>
+</idPkg:Spread>"""
+    story1 = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<idPkg:Story xmlns:idPkg="http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging" DOMVersion="19.0">
+  <Story Self="u100">
+    <ParagraphStyleRange AppliedParagraphStyle="ParagraphStyle/Kiddom_BodyText with space">
+      <CharacterStyleRange AppliedCharacterStyle="CharacterStyle/$ID/[No character style]"><Content>Body slot</Content><Br/></CharacterStyleRange>
+    </ParagraphStyleRange>
+  </Story>
+</idPkg:Story>"""
+    story2 = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<idPkg:Story xmlns:idPkg="http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging" DOMVersion="19.0">
+  <Story Self="u200">
+    <ParagraphStyleRange AppliedParagraphStyle="ParagraphStyle/Kiddom_Lesson Title">
+      <CharacterStyleRange AppliedCharacterStyle="CharacterStyle/$ID/[No character style]"><Content>Sample Title</Content><Br/></CharacterStyleRange>
+    </ParagraphStyleRange>
+  </Story>
+</idPkg:Story>"""
+    with zipfile.ZipFile(tpl_path, "a") as zf:
+        zf.writestr("MasterSpreads/MasterSpread_ub0.xml", master_with_2_logos)
+        zf.writestr("designmap.xml", designmap)
+        zf.writestr("Spreads/Spread_s1.xml", spread1)
+        zf.writestr("Spreads/Spread_s2.xml", spread2)
+        zf.writestr("Stories/Story_u100.xml", story1)
+        zf.writestr("Stories/Story_u200.xml", story2)
+
+    ir = DocumentIR(
+        source_filename="tx_lesson.pdf",
+        page_count=1,
+        pages=[
+            PageIR(
+                page_number=1,
+                width_pt=612,
+                height_pt=792,
+                blocks=[
+                    DocumentBlock(block_id="b1", page_number=1, reading_order=1, role="paragraph", bbox=BBox(x0=54, y0=60, x1=400, y1=80), text="Lesson content"),
+                ],
+            )
+        ],
+    )
+    tpl_spec = analyze_template(tpl_path)
+    out_idml = tmp_path / "out_tx_logo.idml"
+    out_path, _, _ = fill_template_idml(
+        doc_ir=ir,
+        template=tpl_spec,
+        match_plan=MatchPlan(),
+        stream_blocks=ir.pages[0].blocks,
+        output_idml_path=out_idml,
+        mode="tg",
+    )
+    assert out_path is not None and out_path.exists()
+    with zipfile.ZipFile(out_path) as zf:
+        assert "Links/tx_header_logo.png" in zf.namelist()
+        ms_xml = zf.read("MasterSpreads/MasterSpread_ub0.xml").decode("utf-8")
+        assert ms_xml.count("file:Links/tx_header_logo.png") == 2
+        assert "VA%20Math%20Logo" not in ms_xml
+        s1_xml = zf.read("Spreads/Spread_s1.xml").decode("utf-8")
+        assert "text_rect_box" not in s1_xml
+
+
+

@@ -21,8 +21,10 @@ import copy
 import io
 import json
 import math
+import os
 import re
 import shutil
+import sys
 import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -1046,6 +1048,21 @@ def fill_template_idml(
                         dm_root.append(sp_ref)
                     last_sp_path, last_tf = new_sp_path, cloned_tf
 
+        # Remove text/decorative rectangle shapes (non-image Rectangles) on TX spreads
+        # while keeping TextFrames, MasterSpread artwork, and image frames intact.
+        if tx_profile:
+            for sp_path, sp_tree in spreads.items():
+                sp_root = sp_tree.getroot()
+                for rect in list(sp_root.iter("Rectangle")):
+                    if rect.find(".//Image") is None and rect.getparent() is not None:
+                        rect.getparent().remove(rect)
+                        dirty_spreads.add(sp_path)
+                        report.template_removed.append({
+                            "kind": "template_rectangle_shape",
+                            "spread": sp_path,
+                            "reason": "tx_strip_text_rectangle_shape",
+                        })
+
         # Remove unused template image frames from page spreads after content
         # alignment. MasterSpread assets (including header/footer artwork) are
         # outside `spreads` and remain untouched; newly extracted source images
@@ -1130,6 +1147,70 @@ def fill_template_idml(
         new_bytes: dict[str, bytes] = {primary_path: _ser(primary_tree)}
         for sp_path in dirty_spreads - removed_spreads:
             new_bytes[sp_path] = _ser(spreads[sp_path])
+
+        # For TX TG files, replace the template's MasterSpread header logo(s)
+        # (e.g., VA Math Logo) with TX Math Logos\PNG files\6 inch.png.
+        if tx_profile:
+            logo_candidates = [
+                Path(os.environ.get("DOC_RECON_TX_LOGO_PATH", "")) if os.environ.get("DOC_RECON_TX_LOGO_PATH", "").strip() else None,
+                Path(__file__).resolve().parents[3] / "TG" / "Practice_Set_1" / "Template" / "TX Math Logos" / "PNG files" / "6 inch.png",
+                Path.cwd() / "TG" / "Practice_Set_1" / "Template" / "TX Math Logos" / "PNG files" / "6 inch.png",
+                Path(getattr(sys, "_MEIPASS", "")) / "tx_math_logo.png" if getattr(sys, "frozen", False) else None,
+            ]
+            tx_logo_path = next((p for p in logo_candidates if p is not None and p.is_file()), None)
+            if tx_logo_path is not None:
+                from PIL import Image as PILImage
+                with PILImage.open(tx_logo_path) as im:
+                    logo_w, logo_h = im.size
+                logo_w = max(1, int(logo_w))
+                logo_h = max(1, int(logo_h))
+                link_dir_files["Links/tx_header_logo.png"] = tx_logo_path.read_bytes()
+                for nme in names:
+                    if not (nme.startswith("MasterSpreads/") and nme.endswith(".xml")):
+                        continue
+                    ms_bytes = new_bytes.get(nme, raw.get(nme))
+                    if not ms_bytes:
+                        continue
+                    try:
+                        ms_tree = ET.ElementTree(ET.fromstring(ms_bytes))
+                    except ET.XMLSyntaxError:
+                        continue
+                    ms_changed = False
+                    for img in ms_tree.getroot().iter("Image"):
+                        lnk = img.find(".//Link")
+                        if lnk is None:
+                            continue
+                        uri = (lnk.get("LinkResourceURI") or "").lower()
+                        if "logo" not in uri and "6%20inch" not in uri and "6 inch" not in uri:
+                            continue
+                        gb = img.find(".//GraphicBounds")
+                        cur_w = 72.0
+                        cur_h = 72.0
+                        if gb is not None:
+                            try:
+                                cur_w = max(1.0, float(gb.get("Right", "72")) - float(gb.get("Left", "0")))
+                                cur_h = max(1.0, float(gb.get("Bottom", "72")) - float(gb.get("Top", "0")))
+                            except ValueError:
+                                pass
+                        parts = (img.get("ItemTransform") or "1 0 0 1 -36 -36").split()
+                        old_sx = abs(float(parts[0])) if len(parts) >= 6 else 1.0
+                        old_sy = abs(float(parts[3])) if len(parts) >= 6 else 1.0
+                        tx = parts[4] if len(parts) >= 6 else "-36"
+                        ty = parts[5] if len(parts) >= 6 else "-36"
+                        target_w = cur_w * old_sx
+                        target_h = cur_h * old_sy
+                        scale = min(target_w / logo_w, target_h / logo_h)
+                        img.set("ItemTransform", f"{scale:.6f} 0 0 {scale:.6f} {tx} {ty}")
+                        if gb is not None:
+                            gb.set("Left", "0")
+                            gb.set("Top", "0")
+                            gb.set("Right", str(logo_w))
+                            gb.set("Bottom", str(logo_h))
+                        lnk.set("LinkResourceURI", "file:Links/tx_header_logo.png")
+                        lnk.set("StoredState", "Normal")
+                        ms_changed = True
+                    if ms_changed:
+                        new_bytes[nme] = _ser(ms_tree)
         removed_paths = ({stories[s][0] for s in removed_story_ids} - master_story_paths) | removed_spreads
         if designmap is not None:
             root = designmap.getroot()
